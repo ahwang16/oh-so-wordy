@@ -119,10 +119,6 @@ function buildInventory() {
     element.append(head, list);
     columns.push({ words, element, count });
   }
-  // Longer words get wider columns, and widths never change as words are found.
-  // The minimum fits the heading and full-size letters, so narrow phones scroll sideways.
-  $('columns').style.gridTemplateColumns = columns
-    .map((c) => `minmax(${Math.max(66, c.words[0].length * 13)}px, ${Math.max(4.3, c.words[0].length * 0.85)}fr)`).join(' ');
   $('columns').replaceChildren(...columns.map((c) => c.element));
 }
 
@@ -329,6 +325,27 @@ function fitView() {
 fitView();
 view.addEventListener('resize', fitView);
 view.addEventListener('scroll', fitView);
+
+// On phones, wrap the words to the height available so the list only scrolls sideways.
+new ResizeObserver(() => {
+  const list = $('inventory');
+  const top = list.querySelector('ul').getBoundingClientRect().top - list.getBoundingClientRect().top;
+  const room = list.clientHeight - top - parseFloat(getComputedStyle(list).paddingBottom);
+  $('columns').style.setProperty('--fit', Math.max(1, Math.floor(room / 26)));
+}).observe($('inventory'));
+
+// iPhones can report the old size while the keyboard is still sliding, so check again as it settles.
+for (const type of ['focusin', 'focusout']) {
+  document.addEventListener(type, () => [100, 350, 700].forEach((ms) => setTimeout(fitView, ms)));
+}
+
+// With the keyboard open, iPhones let a drag move the whole page. Only the word list should scroll.
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 || view.scale > 1.01 || !e.cancelable) return; // zooming still works
+  const list = $('inventory');
+  const scrolls = list.scrollHeight > list.clientHeight || list.scrollWidth > list.clientWidth;
+  if (!scrolls || !list.contains(e.target)) e.preventDefault();
+}, { passive: false });
 
 // ---------- Tab icon ----------
 

@@ -73,17 +73,17 @@ h1 { margin: 0; line-height: 0; }
 .bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
 #progress-bar { height: 100%; width: 0; border-radius: 3px; background: var(--bar); transition: width .3s ease-out; }
 
-/* Word inventory. On phones it scrolls sideways when the columns don't fit. */
-.inventory { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 0 20px; }
+/* Word inventory. On phones it only scrolls sideways: game.js sets --fit to the number
+   of rows there's room for, and each length wraps into as many columns as it needs. */
+.inventory { flex: 1 1 0; min-height: 0; overflow: auto hidden; touch-action: pan-x pinch-zoom; overscroll-behavior: contain; padding: 0 0 12px; }
 .inventory:focus-visible { outline-offset: -3px; }
-.columns { width: max-content; min-width: var(--content); margin: 0 auto; padding: 0 var(--side); display: grid; gap: 0 12px; }
-.column { text-align: center; }
-.column .head { position: sticky; top: 0; margin-bottom: 4px; padding: 6px 0 2px; background: var(--page); }
+.columns { width: max-content; min-width: var(--content); margin: 0 auto; padding: 0 var(--side); display: flex; justify-content: center; gap: 24px; }
+.column .head { margin-bottom: 4px; padding: 6px 0 2px; background: var(--page); }
 .column h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 800; white-space: nowrap; }
 .column .count { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .column.complete .count { color: var(--tile-down-text); font-weight: 800; }
-.column ul { list-style: none; margin: 0; padding: 0; }
-.slot { height: 26px; scroll-margin: 56px var(--side) 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.column ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--fit, 8), 26px); grid-auto-columns: calc(var(--letters) * 13px); column-gap: 14px; }
+.slot { height: 26px; scroll-margin: 0 var(--side); display: flex; align-items: center; font-size: 16px; }
 .slot.missing { gap: 3px; }
 .dot { width: var(--dot); height: var(--dot); border-radius: calc(var(--dot) * var(--corner)); background: var(--placeholder); }
 .slot.reveal span { display: inline-block; animation: flip .3s ease-out backwards; animation-delay: calc(var(--i) * 45ms); }
@@ -185,13 +185,14 @@ h1 { margin: 0; line-height: 0; }
   .bar { height: calc(7 * var(--u)); border-radius: calc(4 * var(--u)); }
   #progress-bar { border-radius: inherit; }
 
-  .inventory { flex: 0 1 auto; padding-bottom: calc(38 * var(--u)); }
-  .columns { width: auto; min-width: 0; display: flex; justify-content: center; gap: calc(40 * var(--u)); }
-  .column .head { margin-bottom: calc(4 * var(--u)); }
+  .inventory { flex: 0 1 auto; overflow: auto; touch-action: auto; padding-bottom: calc(38 * var(--u)); }
+  .columns { width: auto; min-width: 0; gap: calc(40 * var(--u)); }
+  .column { text-align: center; }
+  .column .head { position: sticky; top: 0; margin-bottom: calc(4 * var(--u)); }
   .column h2 { font-size: calc(17 * var(--u)); line-height: 1.3; }
   .column .count { font-size: calc(14 * var(--u)); line-height: 1.3; }
-  .column ul { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), calc(29 * var(--u))); grid-auto-columns: calc(var(--letters) * 16 * var(--u)); column-gap: calc(14 * var(--u)); justify-content: center; }
-  .slot { height: auto; font-size: calc(20 * var(--u)); scroll-margin-top: calc(60 * var(--u)); }
+  .column ul { grid-template-rows: repeat(var(--rows), calc(29 * var(--u))); grid-auto-columns: calc(var(--letters) * 16 * var(--u)); column-gap: calc(14 * var(--u)); justify-content: center; }
+  .slot { height: auto; justify-content: center; font-size: calc(20 * var(--u)); scroll-margin: calc(60 * var(--u)) 0 8px; }
   .slot.missing { gap: calc(3 * var(--u)); }
 
   .logo { display: block; position: absolute; left: calc(28 * var(--u)); top: 50%; height: calc(64 * var(--u)); transform: translateY(-50%); }
@@ -212,6 +213,8 @@ h1 { margin: 0; line-height: 0; }
   .short .header-row { margin-top: 4px; }
   .short .header p { margin: 0 0 4px; }
   .short .new-puzzle { height: 32px; }
+  .short .inventory { padding-bottom: 4px; }
+  .short .column .head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 0; }
   .short .panel { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
 

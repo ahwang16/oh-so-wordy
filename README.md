@@ -51,6 +51,10 @@ python3 scripts/build_puzzles.py
 
 To keep puzzles fun to finish, the script only keeps sets of letters that make 30 to 50 words. It also skips letters that include an S, since those mostly add plurals.
 
+## Publishing changes
+
+Browsers can hold on to `style.css` and `game.js` for hours. When you change either one, raise both `?v=` numbers in `index.html` so players get the new version right away.
+
 ## Credits
 
 - Words come from [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson. See [its copyright notice](data/scowl/Copyright).
