@@ -58,7 +58,7 @@ function load(word, saved) {
   buildInventory();
   buildRack();
   clearMessage();
-  $('inventory').scrollTop = 0;
+  $('inventory').scrollTo(0, 0);
   render();
   save();
   // Ready to type right away. Skipped on touch screens, where it would open the keyboard.
@@ -120,8 +120,9 @@ function buildInventory() {
     columns.push({ words, element, count });
   }
   // Longer words get wider columns, and widths never change as words are found.
+  // The minimum fits the heading and full-size letters, so narrow phones scroll sideways.
   $('columns').style.gridTemplateColumns = columns
-    .map((c) => `minmax(0, ${Math.max(4.3, c.words[0].length * 0.85)}fr)`).join(' ');
+    .map((c) => `minmax(${Math.max(66, c.words[0].length * 13)}px, ${Math.max(4.3, c.words[0].length * 0.85)}fr)`).join(' ');
   $('columns').replaceChildren(...columns.map((c) => c.element));
 }
 
@@ -308,6 +309,26 @@ function stopHold() {
   hold?.cancel();
   hold = null;
 }
+
+// ---------- Fitting the screen ----------
+
+// iPhones lay the keyboard over the page and push the top off screen instead of resizing it.
+// Match the page to the part that's still visible, and undo the push.
+const view = window.visualViewport;
+
+function fitView() {
+  const zoomed = view.scale > 1.01; // zoomed in by hand: leave the position alone
+  if (!zoomed && (window.scrollY || view.offsetTop)) window.scrollTo(0, 0);
+  const height = view.height * view.scale;
+  const root = document.documentElement;
+  root.style.setProperty('--view-height', `${height}px`);
+  root.style.setProperty('--view-top', `${zoomed ? 0 : view.offsetTop}px`);
+  root.classList.toggle('short', height <= 560);
+}
+
+fitView();
+view.addEventListener('resize', fitView);
+view.addEventListener('scroll', fitView);
 
 // ---------- Tab icon ----------
 

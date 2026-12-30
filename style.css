@@ -40,8 +40,12 @@
 
 body {
   margin: 0;
-  height: 100vh;
-  height: 100dvh;
+  /* game.js keeps these matched to the visible area, which shrinks when a phone's keyboard opens. */
+  position: fixed;
+  top: var(--view-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--view-height, 100vh);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -69,17 +73,17 @@ h1 { margin: 0; line-height: 0; }
 .bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
 #progress-bar { height: 100%; width: 0; border-radius: 3px; background: var(--bar); transition: width .3s ease-out; }
 
-/* Word inventory */
-.inventory { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 20px; }
+/* Word inventory. On phones it scrolls sideways when the columns don't fit. */
+.inventory { flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 0 20px; }
 .inventory:focus-visible { outline-offset: -3px; }
-.columns { width: var(--content); margin: 0 auto; padding: 0 var(--side); display: grid; gap: 0 4px; }
+.columns { width: max-content; min-width: var(--content); margin: 0 auto; padding: 0 var(--side); display: grid; gap: 0 12px; }
 .column { text-align: center; }
 .column .head { position: sticky; top: 0; margin-bottom: 4px; padding: 6px 0 2px; background: var(--page); }
-.column h2 { margin: 0; font-size: clamp(11px, 3.6vw, 15px); line-height: 20px; font-weight: 800; white-space: nowrap; }
+.column h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 800; white-space: nowrap; }
 .column .count { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-soft); }
 .column.complete .count { color: var(--tile-down-text); font-weight: 800; }
 .column ul { list-style: none; margin: 0; padding: 0; }
-.slot { height: 26px; scroll-margin: 56px 0 8px; display: flex; align-items: center; justify-content: center; font-size: clamp(12px, 3.9vw, 16px); }
+.slot { height: 26px; scroll-margin: 56px var(--side) 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
 .slot.missing { gap: 3px; }
 .dot { width: var(--dot); height: var(--dot); border-radius: calc(var(--dot) * var(--corner)); background: var(--placeholder); }
 .slot.reveal span { display: inline-block; animation: flip .3s ease-out backwards; animation-delay: calc(var(--i) * 45ms); }
@@ -145,7 +149,7 @@ h1 { margin: 0; line-height: 0; }
   background: var(--shuffle);
   box-shadow: 0 var(--edge) 0 var(--shuffle-edge);
   text-transform: uppercase;
-  font-size: calc(var(--face) * .43);
+  font-size: max(16px, calc(var(--face) * .43)); /* iPhones zoom in on anything smaller */
   font-weight: 800;
   letter-spacing: .05em;
   transition: box-shadow .09s ease-out;
@@ -160,12 +164,6 @@ h1 { margin: 0; line-height: 0; }
 @keyframes nudge { 40% { transform: scale(1.18); } }
 @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 @keyframes hop { 40% { transform: translateY(-12px); } }
-
-/* Very narrow phones */
-@media (max-width: 359px) {
-  :root { --dot: 7px; }
-  .slot.missing { gap: 2px; }
-}
 
 /* Computers: words spread sideways, letters right below, and everything scales with the window.
    --u is 1px in a 1180 x 700 window and grows or shrinks from there. */
@@ -188,7 +186,7 @@ h1 { margin: 0; line-height: 0; }
   #progress-bar { border-radius: inherit; }
 
   .inventory { flex: 0 1 auto; padding-bottom: calc(38 * var(--u)); }
-  .columns { width: auto; display: flex; justify-content: center; gap: calc(40 * var(--u)); }
+  .columns { width: auto; min-width: 0; display: flex; justify-content: center; gap: calc(40 * var(--u)); }
   .column .head { margin-bottom: calc(4 * var(--u)); }
   .column h2 { font-size: calc(17 * var(--u)); line-height: 1.3; }
   .column .count { font-size: calc(14 * var(--u)); line-height: 1.3; }
@@ -206,14 +204,15 @@ h1 { margin: 0; line-height: 0; }
   .next { font-size: calc(20 * var(--u)); }
 }
 
-/* Short windows, such as a phone with its keyboard open */
-@media (max-height: 560px) and (max-width: 899px) {
-  .header { padding: 8px var(--side); }
-  .word-mark { height: 28px; }
-  .header-row { margin-top: 4px; }
-  .header p { margin: 0 0 4px; }
-  .new-puzzle { height: 32px; }
-  .panel { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+/* Short windows, such as a phone with its keyboard open. game.js sets .short, because
+   height media queries don't notice the keyboard on iPhones. */
+@media (max-width: 899px) {
+  .short .header { padding: 8px var(--side); }
+  .short .word-mark { height: 28px; }
+  .short .header-row { margin-top: 4px; }
+  .short .header p { margin: 0 0 4px; }
+  .short .new-puzzle { height: 32px; }
+  .short .panel { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
