@@ -290,6 +290,21 @@ function shuffle() {
   save();
 }
 
+// ---------- Tab icon ----------
+
+// Tab icons can't see the page's colors, so draw the logo mark with the current scheme's.
+function drawIcon() {
+  const mark = $('logo-mark').content.querySelector('svg').cloneNode(true);
+  const scheme = getComputedStyle(document.documentElement);
+  for (const name of ['--logo-light', '--logo-dark', '--logo-face']) {
+    mark.style.setProperty(name, scheme.getPropertyValue(name));
+  }
+  $('icon').href = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(mark))}`;
+}
+
+drawIcon();
+new MutationObserver(drawIcon).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+
 // ---------- Events ----------
 
 input.addEventListener('input', () => setTyped(input.value));

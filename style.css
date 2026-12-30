@@ -18,6 +18,9 @@
   --submit: #7B4B3A;
   --submit-edge: #57321F;
   --submit-icon: #FFFFFF;
+  --logo-light: #66CFA8;
+  --logo-dark: #7B4B3A;
+  --logo-face: #FFFCF7;
 }
 
 :root {
@@ -56,7 +59,10 @@ button { border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -we
 
 /* Header */
 .header { flex: none; display: flex; flex-direction: column; align-items: center; padding: 22px var(--side) 18px; }
-h1 { margin: 0; font-size: 42px; line-height: 48px; font-weight: 900; letter-spacing: -1.5px; }
+h1 { margin: 0; line-height: 0; }
+.word-mark { height: 44px; }
+/* The logo only shows on computers, where there is room beside the letters. */
+.logo { display: none; }
 .header p { margin: 6px 0 10px; font-size: 15px; line-height: 20px; color: var(--text-soft); }
 .bar { width: 254px; max-width: 100%; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
 #progress-bar { height: 100%; width: 0; border-radius: 3px; background: var(--bar); transition: width .3s ease-out; }
@@ -154,7 +160,7 @@ h1 { margin: 0; font-size: 42px; line-height: 48px; font-weight: 900; letter-spa
     --entry: calc(50 * var(--u));
   }
   .header { padding: calc(26 * var(--u)) 0 calc(14 * var(--u)); }
-  h1 { font-size: calc(48 * var(--u)); line-height: 1.1; letter-spacing: -.035em; }
+  .word-mark { height: calc(52 * var(--u)); }
   .header p { margin: calc(4 * var(--u)) 0 calc(8 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.35; }
   .bar { width: calc(300 * var(--u)); height: calc(7 * var(--u)); border-radius: calc(4 * var(--u)); }
   #progress-bar { border-radius: inherit; }
@@ -169,7 +175,8 @@ h1 { margin: 0; font-size: 42px; line-height: 48px; font-weight: 900; letter-spa
   .slot.missing { gap: calc(3 * var(--u)); }
   .new-puzzle { height: calc(34 * var(--u)); margin-top: calc(4 * var(--u)); font-size: calc(14 * var(--u)); }
 
-  .panel { flex: 1 0 auto; display: grid; align-content: center; padding: calc(18 * var(--u)) 0; }
+  .logo { display: block; position: absolute; left: calc(28 * var(--u)); top: 50%; height: calc(64 * var(--u)); transform: translateY(-50%); }
+  .panel { position: relative; flex: 1 0 auto; display: grid; align-content: center; padding: calc(18 * var(--u)) 0; }
   .controls { gap: calc(11 * var(--u)); }
   /* The word row is a little shorter than the letters, so the letters stay the main thing. */
   .entry { height: calc(var(--entry) + var(--edge)); }
@@ -181,7 +188,7 @@ h1 { margin: 0; font-size: 42px; line-height: 48px; font-weight: 900; letter-spa
 /* Short windows, such as a phone with its keyboard open */
 @media (max-height: 560px) and (max-width: 899px) {
   .header { padding: 8px var(--side); }
-  h1 { font-size: 26px; line-height: 30px; }
+  .word-mark { height: 28px; }
   .header p { margin: 0 0 6px; }
   .panel { padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
