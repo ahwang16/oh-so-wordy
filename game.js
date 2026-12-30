@@ -66,6 +66,7 @@ function load(word, saved) {
 }
 
 function newPuzzle() {
+  stopHold();
   let word;
   do word = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
   while (word === base);
@@ -290,6 +291,24 @@ function shuffle() {
   save();
 }
 
+// ---------- Holding Space for a new puzzle ----------
+
+const HOLD_DELAY = 200; // a quick tap never shows the fill
+const HOLD_TIME = 1000;
+let hold = null;
+
+// The fill is also the timer, so the new puzzle starts exactly when the button is full.
+function startHold() {
+  stopHold();
+  hold = $('hold-fill').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { delay: HOLD_DELAY, duration: HOLD_TIME });
+  hold.onfinish = newPuzzle;
+}
+
+function stopHold() {
+  hold?.cancel();
+  hold = null;
+}
+
 // ---------- Tab icon ----------
 
 // Tab icons can't see the page's colors, so draw the logo mark with the current scheme's.
@@ -312,9 +331,9 @@ $('entry').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
 $('shuffle').addEventListener('click', shuffle);
 $('next').addEventListener('click', newPuzzle);
 $('new-puzzle').addEventListener('click', (e) => {
-  // After a mouse click, let go of the button so Space shuffles instead of pressing it again.
+  // After a click or tap, let go of the button so Space shuffles instead of pressing it again.
   if (e.detail) e.currentTarget.blur();
-  if (!found.size || confirm('Start a new puzzle? The words you found in this one will be cleared.')) newPuzzle();
+  newPuzzle();
 });
 
 // Clicking a tile or button leaves the cursor in the text box.
@@ -322,12 +341,17 @@ document.querySelector('.controls').addEventListener('mousedown', (e) => {
   if (e.target.closest('button')) e.preventDefault();
 });
 
-// Space shuffles, except on a focused button, where it presses that button.
+// Space shuffles, and holding it starts a new puzzle. On a focused button, it presses that button.
 document.addEventListener('keydown', (e) => {
+  if (e.key !== ' ') stopHold(); // typing on means the hold wasn't meant
   if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || isDone() || e.target.closest('button')) return;
   e.preventDefault();
-  if (!e.repeat) shuffle();
+  if (e.repeat) return;
+  shuffle();
+  startHold();
 });
+document.addEventListener('keyup', (e) => { if (e.key === ' ') stopHold(); });
+window.addEventListener('blur', stopHold);
 
 // Typing works without clicking into the text box first.
 document.addEventListener('keydown', (e) => {

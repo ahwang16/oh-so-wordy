@@ -28,13 +28,17 @@
 <path fill="#E8A3DE" style="fill:var(--logo-light,#E8A3DE)" d="M1107.55 116.76Q1103.01 116.44 1100.62 113.39Q1098.22 110.35 1098 105.11L1096.36 36.26Q1096 27.37 1100.83 22.19Q1105.66 17.01 1114.48 17.63Q1123.17 18.24 1127.13 24.03Q1131.09 29.82 1129.5 38.57L1118.3 106.53Q1117.48 111.7 1114.72 114.38Q1111.96 117.06 1107.55 116.76ZM1104.45 161.07Q1096.54 160.51 1092.2 155.4Q1087.85 150.29 1088.38 142.71Q1088.9 135.26 1093.91 130.91Q1098.92 126.55 1106.83 127.1Q1114.94 127.67 1119.09 132.67Q1123.25 137.66 1122.73 145.11Q1122.2 152.69 1117.38 157.16Q1112.56 161.63 1104.45 161.07Z"/>
 </svg>
   </h1>
-  <p id="progress-text"></p>
-  <div class="bar" aria-hidden="true"><div id="progress-bar"></div></div>
+  <div class="header-row">
+    <div class="progress">
+      <p id="progress-text"></p>
+      <div class="bar" aria-hidden="true"><div id="progress-bar"></div></div>
+    </div>
+    <button type="button" class="key new-puzzle" id="new-puzzle" title="Or hold the spacebar"><span class="fill" id="hold-fill"></span><span class="label">New puzzle</span></button>
+  </div>
 </header>
 
 <main class="inventory" id="inventory" tabindex="0" aria-label="Words to find">
   <div class="columns" id="columns"></div>
-  <button type="button" class="new-puzzle" id="new-puzzle">New puzzle</button>
 </main>
 
 <footer class="panel">
