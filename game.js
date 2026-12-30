@@ -125,6 +125,8 @@ function buildInventory() {
 function drawSlot(word, reveal) {
   const slot = slots.get(word);
   const isFound = found.has(word);
+  const center = (el) => { const box = el.getBoundingClientRect(); return box.left + box.width / 2; };
+  const dots = reveal ? [...slot.children].map(center) : [];
   slot.classList.toggle('missing', !isFound);
   slot.classList.toggle('reveal', Boolean(reveal));
   slot.replaceChildren();
@@ -138,6 +140,9 @@ function drawSlot(word, reveal) {
       letter.style.setProperty('--i', i);
       slot.append(letter);
     });
+    // Each letter starts where its square was, since the two are spaced differently.
+    const shifts = [...slot.children].map((letter, i) => dots[i] - center(letter));
+    shifts.forEach((dx, i) => slot.children[i].style.setProperty('--dx', `${dx}px`));
   } else {
     slot.removeAttribute('aria-label');
     slot.textContent = word.toUpperCase();

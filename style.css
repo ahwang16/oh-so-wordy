@@ -1,223 +1,646 @@
 /* Each color scheme is one block of these variables, chosen by data-theme on <html>. */
 [data-theme="mint-chip"] {
-  --page: #F3FDF9;
-  --panel: #D9F6EB;
-  --text: #4A3128;
-  --text-soft: #7A5646;
-  --track: #D3F3E7;
-  --bar: #6FD6B0;
-  --placeholder: #B5E8D5;
-  --hint: #79A093;
-  --tile: #A9EBD2;
-  --tile-edge: #66CFA8;
-  --tile-down: #F3FDF9;
-  --tile-down-line: #A5E3CD;
-  --tile-down-text: #2F7D62;
-  --shuffle: #FFFFFF;
-  --shuffle-edge: #A3E2CB;
-  --submit: #7B4B3A;
-  --submit-edge: #57321F;
-  --submit-icon: #FFFFFF;
-  --logo-light: #66CFA8;
-  --logo-dark: #7B4B3A;
-  --logo-face: #FFFCF7;
+    --page: #F3FDF9;
+    --panel: #D9F6EB;
+    --text: #4A3128;
+    --text-soft: #7A5646;
+    --track: #D3F3E7;
+    --bar: #6FD6B0;
+    --placeholder: #B5E8D5;
+    --hint: #79A093;
+    --tile: #A9EBD2;
+    --tile-edge: #66CFA8;
+    --tile-down: #F3FDF9;
+    --tile-down-line: #A5E3CD;
+    --tile-down-text: #2F7D62;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #A3E2CB;
+    --submit: #7B4B3A;
+    --submit-edge: #57321F;
+    --submit-icon: #FFFFFF;
+    --logo-light: #66CFA8;
+    --logo-dark: #7B4B3A;
+    --logo-face: #FFFCF7;
 }
 
 :root {
-  --content: min(100vw, 480px);
-  --side: 16px;
-  --gap: 6px;
-  --edge: 6px;
-  /* One of seven tiles across. Corners and icons scale from this. */
-  --face: calc((var(--content) - 2 * var(--side) - 6 * var(--gap)) / 7);
-  --corner: 0.217;
-  --radius: calc(var(--face) * var(--corner));
-  --dot: 8px;
+    --content: min(100vw, 480px);
+    --side: 16px;
+    --gap: 6px;
+    --edge: 6px;
+    /* One of seven tiles across. Corners and icons scale from this. */
+    --face: calc((var(--content) - 2 * var(--side) - 6 * var(--gap)) / 7);
+    --corner: 0.217;
+    --radius: calc(var(--face) * var(--corner));
+    --dot: 8px;
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 body {
-  margin: 0;
-  /* game.js keeps these matched to the visible area, which shrinks when a phone's keyboard opens. */
-  position: fixed;
-  top: var(--view-top, 0px);
-  left: 0;
-  right: 0;
-  height: var(--view-height, 100vh);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--page);
-  color: var(--text);
-  font-family: Nunito, system-ui, sans-serif;
-  font-weight: 600;
+    margin: 0;
+    /* game.js keeps these matched to the visible area, which shrinks when a phone's keyboard opens. */
+    position: fixed;
+    top: var(--view-top, 0px);
+    left: 0;
+    right: 0;
+    height: var(--view-height, 100vh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--page);
+    color: var(--text);
+    font-family: Nunito, system-ui, sans-serif;
+    font-weight: 600;
 }
 
-button, input { font: inherit; color: inherit; }
-button { border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
 
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 /* Header */
-.header { flex: none; display: flex; flex-direction: column; align-items: center; padding: 22px var(--side) 18px; }
-h1 { margin: 0; line-height: 0; }
-.word-mark { height: 44px; }
+.header {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px var(--side) 18px;
+}
+
+h1 {
+    margin: 0;
+    line-height: 0;
+}
+
+.word-mark {
+    height: 44px;
+}
+
 /* The logo only shows on computers, where there is room beside the letters. */
-.logo { display: none; }
-.header-row { width: 100%; max-width: calc(var(--content) - 2 * var(--side)); margin-top: 10px; display: flex; align-items: center; gap: 16px; }
-.progress { flex: 1; }
-.header p { margin: 0 0 8px; font-size: 15px; line-height: 20px; color: var(--text-soft); }
-.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
-#progress-bar { height: 100%; width: 0; border-radius: 3px; background: var(--bar); transition: width .3s ease-out; }
+.logo {
+    display: none;
+}
+
+.header-row {
+    width: 100%;
+    max-width: calc(var(--content) - 2 * var(--side));
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.progress {
+    flex: 1;
+}
+
+.header p {
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--text-soft);
+}
+
+.bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+    overflow: hidden;
+}
+
+#progress-bar {
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    background: var(--bar);
+    transition: width .3s ease-out;
+}
 
 /* Word inventory. On phones it only scrolls sideways: game.js sets --fit to the number
    of rows there's room for, and each length wraps into as many columns as it needs. */
-.inventory { flex: 1 1 0; min-height: 0; overflow: auto hidden; touch-action: pan-x pinch-zoom; overscroll-behavior: contain; padding: 0 0 12px; }
-.inventory:focus-visible { outline-offset: -3px; }
-.columns { width: max-content; min-width: var(--content); margin: 0 auto; padding: 0 var(--side); display: flex; justify-content: center; gap: 24px; }
-.column .head { margin-bottom: 4px; padding: 6px 0 2px; background: var(--page); }
-.column h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 800; white-space: nowrap; }
-.column .count { margin: 0; font-size: 13px; line-height: 18px; color: var(--text-soft); }
-.column.complete .count { color: var(--tile-down-text); font-weight: 800; }
-.column ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--fit, 8), 26px); grid-auto-columns: calc(var(--letters) * 13px); column-gap: 14px; }
-.slot { height: 26px; scroll-margin: 0 var(--side); display: flex; align-items: center; font-size: 16px; }
-.slot.missing { gap: 3px; }
-.dot { width: var(--dot); height: var(--dot); border-radius: calc(var(--dot) * var(--corner)); background: var(--placeholder); }
-.slot.reveal span { display: inline-block; animation: flip .3s ease-out backwards; animation-delay: calc(var(--i) * 45ms); }
-.slot.again { animation: nudge .4s ease-out; }
+.inventory {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto hidden;
+    touch-action: pan-x pinch-zoom;
+    overscroll-behavior: contain;
+    padding: 0 0 12px;
+}
+
+.inventory:focus-visible {
+    outline-offset: -3px;
+}
+
+.columns {
+    width: max-content;
+    min-width: var(--content);
+    margin: 0 auto;
+    padding: 0 var(--side);
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+}
+
+.column .head {
+    margin-bottom: 4px;
+    padding: 6px 0 2px;
+    background: var(--page);
+}
+
+.column h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.column .count {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--text-soft);
+}
+
+.column.complete .count {
+    color: var(--tile-down-text);
+    font-weight: 800;
+}
+
+.column ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--fit, 8), 26px);
+    grid-auto-columns: calc(var(--letters) * 13px);
+    column-gap: 14px;
+}
+
+.slot {
+    height: 26px;
+    scroll-margin: 0 var(--side);
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+}
+
+.slot.missing {
+    gap: 3px;
+}
+
+.dot {
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: calc(var(--dot) * var(--corner));
+    background: var(--placeholder);
+}
+
+/* A found word's squares spin into its letters: the letter is the front, the square is the back. */
+.slot.reveal span {
+    position: relative;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    animation: spin 1.2s cubic-bezier(.3, 0, .2, 1) backwards;
+    animation-delay: calc(var(--i) * 120ms);
+}
+
+.slot.reveal span::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - var(--dot) / 2);
+    left: calc(50% - var(--dot) / 2);
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: calc(var(--dot) * var(--corner));
+    background: var(--placeholder);
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.slot.again {
+    animation: nudge .4s ease-out;
+}
 
 /* Letters and controls */
-.panel { flex: none; background: var(--panel); padding: 16px 0 calc(20px + env(safe-area-inset-bottom)); }
-.controls { width: var(--content); margin: 0 auto; padding: 0 var(--side); display: grid; gap: 12px; }
-.rack, .entry { display: grid; grid-template-columns: repeat(7, var(--face)); gap: var(--gap); height: calc(var(--face) + var(--edge)); margin: 0; }
+.panel {
+    flex: none;
+    background: var(--panel);
+    padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+}
+
+.controls {
+    width: var(--content);
+    margin: 0 auto;
+    padding: 0 var(--side);
+    display: grid;
+    gap: 12px;
+}
+
+.rack,
+.entry {
+    display: grid;
+    grid-template-columns: repeat(7, var(--face));
+    gap: var(--gap);
+    height: calc(var(--face) + var(--edge));
+    margin: 0;
+}
 
 .key {
-  width: var(--face);
-  height: var(--face);
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius);
-  background: var(--key);
-  box-shadow: 0 var(--edge) 0 var(--key-edge);
-  transition: transform .09s ease-out, box-shadow .09s ease-out, background-color .09s;
+    width: var(--face);
+    height: var(--face);
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    background: var(--key);
+    box-shadow: 0 var(--edge) 0 var(--key-edge);
+    transition: transform .09s ease-out, box-shadow .09s ease-out, background-color .09s;
 }
-.key:active { transform: translateY(calc(var(--edge) - 2px)); box-shadow: 0 2px 0 var(--key-edge); }
-.key svg { width: calc(var(--face) * .5); fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
-.tile { --key: var(--tile); --key-edge: var(--tile-edge); font-size: calc(var(--face) * .56); line-height: 1; font-weight: 800; user-select: none; -webkit-user-select: none; }
+.key:active {
+    transform: translateY(calc(var(--edge) - 2px));
+    box-shadow: 0 2px 0 var(--key-edge);
+}
+
+.key svg {
+    width: calc(var(--face) * .5);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tile {
+    --key: var(--tile);
+    --key-edge: var(--tile-edge);
+    font-size: calc(var(--face) * .56);
+    line-height: 1;
+    font-weight: 800;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 .tile[aria-pressed="true"] {
-  background: var(--tile-down);
-  color: var(--tile-down-text);
-  transform: translateY(var(--edge));
-  box-shadow: inset 0 0 0 2px var(--tile-down-line), inset 0 5px 0 var(--tile-down-line);
+    background: var(--tile-down);
+    color: var(--tile-down-text);
+    transform: translateY(var(--edge));
+    box-shadow: inset 0 0 0 2px var(--tile-down-line), inset 0 5px 0 var(--tile-down-line);
 }
-.shuffle { --key: var(--shuffle); --key-edge: var(--shuffle-edge); }
-.submit { --key: var(--submit); --key-edge: var(--submit-edge); color: var(--submit-icon); }
+
+.shuffle {
+    --key: var(--shuffle);
+    --key-edge: var(--shuffle-edge);
+}
+
+.submit {
+    --key: var(--submit);
+    --key-edge: var(--submit-edge);
+    color: var(--submit-icon);
+}
+
 .new-puzzle {
-  --key: var(--shuffle);
-  --key-edge: var(--shuffle-edge);
-  --edge: 4px;
-  position: relative;
-  flex: none;
-  width: auto;
-  height: 40px;
-  margin-bottom: var(--edge);
-  padding: 0 14px;
-  border-radius: 10px;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
+    --key: var(--shuffle);
+    --key-edge: var(--shuffle-edge);
+    --edge: 4px;
+    position: relative;
+    flex: none;
+    width: auto;
+    height: 40px;
+    margin-bottom: var(--edge);
+    padding: 0 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
 }
-.new-puzzle .label { position: relative; }
+
+.new-puzzle .label {
+    position: relative;
+}
+
 /* Fills from left to right while the spacebar is held. */
-.new-puzzle .fill { position: absolute; inset: 0; background: var(--tile); transform: scaleX(0); transform-origin: left; }
-.next { --key: var(--submit); --key-edge: var(--submit-edge); color: var(--submit-icon); width: 100%; margin-bottom: var(--edge); font-size: 18px; font-weight: 800; }
+.new-puzzle .fill {
+    position: absolute;
+    inset: 0;
+    background: var(--tile);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.next {
+    --key: var(--submit);
+    --key-edge: var(--submit-edge);
+    color: var(--submit-icon);
+    width: 100%;
+    margin-bottom: var(--edge);
+    font-size: 18px;
+    font-weight: 800;
+}
 
 /* The word box is built like the keys: same corners, same raised edge, same heavy letters. */
 #word {
-  grid-column: span 5;
-  width: 100%;
-  height: calc(100% - var(--edge));
-  min-width: 0;
-  padding: 0 calc(var(--face) * .32);
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--shuffle);
-  box-shadow: 0 var(--edge) 0 var(--shuffle-edge);
-  text-transform: uppercase;
-  font-size: max(16px, calc(var(--face) * .43)); /* iPhones zoom in on anything smaller */
-  font-weight: 800;
-  letter-spacing: .05em;
-  transition: box-shadow .09s ease-out;
+    grid-column: span 5;
+    width: 100%;
+    height: calc(100% - var(--edge));
+    min-width: 0;
+    padding: 0 calc(var(--face) * .32);
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--shuffle);
+    box-shadow: 0 var(--edge) 0 var(--shuffle-edge);
+    text-transform: uppercase;
+    font-size: max(16px, calc(var(--face) * .43));
+    /* iPhones zoom in on anything smaller */
+    font-weight: 800;
+    letter-spacing: .05em;
+    transition: box-shadow .09s ease-out;
 }
-#word::placeholder { color: var(--hint); opacity: 1; text-transform: none; font-weight: 600; letter-spacing: 0; }
-#word.message::placeholder { color: var(--text-soft); }
-#word:focus { outline: none; box-shadow: 0 var(--edge) 0 var(--tile-edge); }
-.shake { animation: shake .3s ease-out; }
-.tile.cheer { animation: hop .5s ease-out backwards; animation-delay: calc(var(--i) * 60ms); }
 
-@keyframes flip { from { transform: rotateX(90deg); } 60% { transform: rotateX(-15deg); } }
-@keyframes nudge { 40% { transform: scale(1.18); } }
-@keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
-@keyframes hop { 40% { transform: translateY(-12px); } }
+#word::placeholder {
+    color: var(--hint);
+    opacity: 1;
+    text-transform: none;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+#word.message::placeholder {
+    color: var(--text-soft);
+}
+
+#word:focus {
+    outline: none;
+    box-shadow: 0 var(--edge) 0 var(--tile-edge);
+}
+
+.shake {
+    animation: shake .3s ease-out;
+}
+
+.tile.cheer {
+    animation: hop .5s ease-out backwards;
+    animation-delay: calc(var(--i) * 60ms);
+}
+
+/* One and a half turns, from the square to the letter. */
+@keyframes spin {
+    from {
+        transform: translateX(var(--dx, 0px)) rotateY(-180deg);
+    }
+
+    to {
+        transform: translateX(0) rotateY(0deg);
+    }
+}
+
+@keyframes nudge {
+    40% {
+        transform: scale(1.18);
+    }
+}
+
+@keyframes shake {
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(4px);
+    }
+
+    75% {
+        transform: translateX(-2px);
+    }
+}
+
+@keyframes hop {
+    40% {
+        transform: translateY(-12px);
+    }
+}
 
 /* Computers: words spread sideways, letters right below, and everything scales with the window.
    --u is 1px in a 1180 x 700 window and grows or shrinks from there. */
 @media (min-width: 900px) {
-  :root {
-    --u: clamp(.72px, min(100vw / 1180, 100vh / 700), 2.2px);
-    --side: 0px;
-    --gap: calc(7 * var(--u));
-    --edge: calc(6 * var(--u));
-    --content: calc(476 * var(--u));
-    --dot: calc(11 * var(--u));
-    --entry: calc(50 * var(--u));
-  }
-  .header { padding: calc(26 * var(--u)) 0 calc(14 * var(--u)); }
-  .word-mark { height: calc(52 * var(--u)); }
-  .header-row { margin-top: calc(6 * var(--u)); gap: calc(20 * var(--u)); }
-  .new-puzzle { --edge: calc(5 * var(--u)); height: calc(38 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: calc(10 * var(--u)); font-size: calc(15 * var(--u)); }
-  .header p { margin: 0 0 calc(6 * var(--u)); font-size: calc(16 * var(--u)); line-height: 1.35; }
-  .bar { height: calc(7 * var(--u)); border-radius: calc(4 * var(--u)); }
-  #progress-bar { border-radius: inherit; }
+    :root {
+        --u: clamp(.72px, min(100vw / 1180, 100vh / 700), 2.2px);
+        --side: 0px;
+        --gap: calc(7 * var(--u));
+        --edge: calc(6 * var(--u));
+        --content: calc(476 * var(--u));
+        --dot: calc(11 * var(--u));
+        --entry: calc(50 * var(--u));
+    }
 
-  .inventory { flex: 0 1 auto; overflow: auto; touch-action: auto; padding-bottom: calc(38 * var(--u)); }
-  .columns { width: auto; min-width: 0; gap: calc(40 * var(--u)); }
-  .column { text-align: center; }
-  .column .head { position: sticky; top: 0; margin-bottom: calc(4 * var(--u)); }
-  .column h2 { font-size: calc(17 * var(--u)); line-height: 1.3; }
-  .column .count { font-size: calc(14 * var(--u)); line-height: 1.3; }
-  .column ul { grid-template-rows: repeat(var(--rows), calc(29 * var(--u))); grid-auto-columns: calc(var(--letters) * 16 * var(--u)); column-gap: calc(14 * var(--u)); justify-content: center; }
-  .slot { height: auto; justify-content: center; font-size: calc(20 * var(--u)); scroll-margin: calc(60 * var(--u)) 0 8px; }
-  .slot.missing { gap: calc(3 * var(--u)); }
+    .header {
+        padding: calc(26 * var(--u)) 0 calc(14 * var(--u));
+    }
 
-  .logo { display: block; position: absolute; left: calc(28 * var(--u)); top: 50%; height: calc(64 * var(--u)); transform: translateY(-50%); }
-  .panel { position: relative; flex: 1 0 auto; display: grid; align-content: center; padding: calc(18 * var(--u)) 0; }
-  .controls { gap: calc(11 * var(--u)); }
-  /* The word row is a little shorter than the letters, so the letters stay the main thing. */
-  .entry { height: calc(var(--entry) + var(--edge)); }
-  .entry .key, .next { height: var(--entry); }
-  .entry .key svg { width: calc(26 * var(--u)); }
-  .next { font-size: calc(20 * var(--u)); }
+    .word-mark {
+        height: calc(52 * var(--u));
+    }
+
+    .header-row {
+        margin-top: calc(6 * var(--u));
+        gap: calc(20 * var(--u));
+    }
+
+    .new-puzzle {
+        --edge: calc(5 * var(--u));
+        height: calc(38 * var(--u));
+        padding: 0 calc(16 * var(--u));
+        border-radius: calc(10 * var(--u));
+        font-size: calc(15 * var(--u));
+    }
+
+    .header p {
+        margin: 0 0 calc(6 * var(--u));
+        font-size: calc(16 * var(--u));
+        line-height: 1.35;
+    }
+
+    .bar {
+        height: calc(7 * var(--u));
+        border-radius: calc(4 * var(--u));
+    }
+
+    #progress-bar {
+        border-radius: inherit;
+    }
+
+    .inventory {
+        flex: 0 1 auto;
+        overflow: auto;
+        touch-action: auto;
+        padding-bottom: calc(38 * var(--u));
+    }
+
+    .columns {
+        width: auto;
+        min-width: 0;
+        gap: calc(40 * var(--u));
+    }
+
+    .column {
+        text-align: center;
+    }
+
+    .column .head {
+        position: sticky;
+        top: 0;
+        margin-bottom: calc(4 * var(--u));
+    }
+
+    .column h2 {
+        font-size: calc(17 * var(--u));
+        line-height: 1.3;
+    }
+
+    .column .count {
+        font-size: calc(14 * var(--u));
+        line-height: 1.3;
+    }
+
+    .column ul {
+        grid-template-rows: repeat(var(--rows), calc(29 * var(--u)));
+        grid-auto-columns: calc(var(--letters) * 16 * var(--u));
+        column-gap: calc(14 * var(--u));
+        justify-content: center;
+    }
+
+    .slot {
+        height: auto;
+        justify-content: center;
+        font-size: calc(20 * var(--u));
+        scroll-margin: calc(60 * var(--u)) 0 8px;
+    }
+
+    .slot.missing {
+        gap: calc(3 * var(--u));
+    }
+
+    .logo {
+        display: block;
+        position: absolute;
+        left: calc(28 * var(--u));
+        top: 50%;
+        height: calc(64 * var(--u));
+        transform: translateY(-50%);
+    }
+
+    .panel {
+        position: relative;
+        flex: 1 0 auto;
+        display: grid;
+        align-content: center;
+        padding: calc(18 * var(--u)) 0;
+    }
+
+    .controls {
+        gap: calc(11 * var(--u));
+    }
+
+    /* The word row is a little shorter than the letters, so the letters stay the main thing. */
+    .entry {
+        height: calc(var(--entry) + var(--edge));
+    }
+
+    .entry .key,
+    .next {
+        height: var(--entry);
+    }
+
+    .entry .key svg {
+        width: calc(26 * var(--u));
+    }
+
+    .next {
+        font-size: calc(20 * var(--u));
+    }
 }
 
 /* Short windows, such as a phone with its keyboard open. game.js sets .short, because
    height media queries don't notice the keyboard on iPhones. */
 @media (max-width: 899px) {
-  .short .header { padding: 8px var(--side); }
-  .short .word-mark { height: 28px; }
-  .short .header-row { margin-top: 4px; }
-  .short .header p { margin: 0 0 4px; }
-  .short .new-puzzle { height: 32px; }
-  .short .inventory { padding-bottom: 4px; }
-  .short .column .head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 0; }
-  .short .panel { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .short .header {
+        padding: 8px var(--side);
+    }
+
+    .short .word-mark {
+        height: 28px;
+    }
+
+    .short .header-row {
+        margin-top: 4px;
+    }
+
+    .short .header p {
+        margin: 0 0 4px;
+    }
+
+    .short .new-puzzle {
+        height: 32px;
+    }
+
+    .short .inventory {
+        padding-bottom: 4px;
+    }
+
+    .short .column .head {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-bottom: 0;
+    }
+
+    .short .panel {
+        padding-top: 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
