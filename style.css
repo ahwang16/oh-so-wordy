@@ -284,6 +284,7 @@ h1 {
     gap: 12px;
 }
 
+.locks,
 .rack,
 .entry {
     display: grid;
@@ -291,6 +292,78 @@ h1 {
     gap: var(--gap);
     height: calc(var(--face) + var(--edge));
     margin: 0;
+}
+
+/* A small lock above each letter. Open ones stay faint, or hidden until pointed at with a mouse. */
+.locks {
+    --lock: 24px;
+    height: var(--lock);
+    margin: -6px 0 -8px;
+}
+
+.locks.off {
+    visibility: hidden;
+}
+
+.lock {
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: none;
+    color: var(--hint);
+}
+
+.lock svg {
+    width: calc(var(--lock) * .58);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lock[aria-pressed="false"] svg {
+    opacity: .45;
+    transition: opacity .15s;
+}
+
+.lock[aria-pressed="true"] {
+    color: var(--tile-down-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .lock[aria-pressed="false"] svg {
+        opacity: 0;
+    }
+
+    .controls:has(.tile:nth-child(1):hover) .lock:nth-child(1) svg,
+    .controls:has(.tile:nth-child(2):hover) .lock:nth-child(2) svg,
+    .controls:has(.tile:nth-child(3):hover) .lock:nth-child(3) svg,
+    .controls:has(.tile:nth-child(4):hover) .lock:nth-child(4) svg,
+    .controls:has(.tile:nth-child(5):hover) .lock:nth-child(5) svg,
+    .controls:has(.tile:nth-child(6):hover) .lock:nth-child(6) svg,
+    .controls:has(.tile:nth-child(7):hover) .lock:nth-child(7) svg,
+    .lock[aria-pressed]:hover svg,
+    .lock[aria-pressed]:focus-visible svg {
+        opacity: 1;
+    }
+
+    .controls:has(.sorting) .lock[aria-pressed="false"] svg {
+        opacity: 0;
+    }
+}
+
+.lock[aria-pressed="true"] rect {
+    fill: currentColor;
+}
+
+.lock[aria-pressed="true"] .open,
+.lock[aria-pressed="false"] .shut {
+    display: none;
+}
+
+.lock.nudge {
+    animation: nudge .4s ease-out;
 }
 
 .key {
@@ -326,6 +399,23 @@ h1 {
     font-weight: 800;
     user-select: none;
     -webkit-user-select: none;
+    touch-action: none; /* a drag moves the tile, not the page */
+}
+
+/* While one tile is dragged, the others slide out of its way. */
+.sorting .tile:not(.dragging) {
+    transition: translate .16s ease-out;
+}
+
+.tile.dragging {
+    z-index: 1;
+    scale: 1.06;
+    cursor: grabbing;
+}
+
+.tile.dragging[aria-pressed="false"] {
+    transform: none;
+    box-shadow: 0 var(--edge) 0 var(--key-edge);
 }
 
 .tile[aria-pressed="true"] {
@@ -670,6 +760,11 @@ h1 {
 
     .controls {
         gap: calc(11 * var(--u));
+    }
+
+    .locks {
+        --lock: calc(24 * var(--u));
+        margin: calc(-6 * var(--u)) 0 calc(-7 * var(--u));
     }
 
     /* The word row is a little shorter than the letters, so the letters stay the main thing. */

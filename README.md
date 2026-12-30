@@ -10,6 +10,8 @@ A cozy word unscrambling game. You get seven letters, and your goal is to find e
 - The blanks show how many words are left and how long they are.
 - Find every word to finish the puzzle. At least one uses all seven letters.
 
+Drag the tiles to put them in any order. To keep a letter where it is, press the lock above it. Locked letters stay put when you shuffle or drag other tiles, until you unlock them or start a new puzzle.
+
 For a challenge, press the clock to play with a 2-minute timer. It stays on for every new puzzle until you turn it off. When time's up, you can keep playing that puzzle without the timer, or see the words you missed and move on.
 
 Your current puzzle is saved in your browser, so you can close the tab and come back to it.
@@ -23,7 +25,7 @@ You can click or tap the tiles, or use the keyboard:
 | Letters | Pick tiles |
 | Backspace | Remove the last letter |
 | Enter | Submit the word |
-| Space | Shuffle the tiles |
+| Space | Shuffle the unlocked tiles |
 | Hold Space | Start a new puzzle |
 | Shift + T | Turn the timer on or off (just T between puzzles) |
 

@@ -11,6 +11,7 @@ let base = '';      // the 7-letter word the rack comes from
 let answers = [];   // every word to find
 let found = new Set();
 let order = [];     // rack order, as indexes into base
+let locked = new Set(); // places on the rack whose tiles stay put
 let picked = [];    // tiles in the current word, as indexes into base
 let tiles = [];     // tile buttons, by index into base
 let columns = [];   // { words, element, count }
@@ -39,19 +40,24 @@ function shuffled(list) {
 
 const spell = (indexes) => indexes.map((i) => base[i]).join('');
 
-// A new order that looks different and never gives the long word away.
+// A new order that looks different and never gives the long word away. Locked tiles stay put,
+// which can leave no such order. Then this returns null.
 function newOrder(current) {
   const before = spell(current);
-  let next;
-  do next = shuffled(current);
-  while (spell(next) === before || answers.includes(spell(next)));
-  return next;
+  for (let tries = 0; tries < 200; tries++) {
+    const moving = shuffled(current.filter((_, place) => !locked.has(place)));
+    const next = current.map((i, place) => (locked.has(place) ? i : moving.shift()));
+    if (spell(next) !== before && !answers.includes(spell(next))) return next;
+  }
+  return null;
 }
 
 function load(word, saved) {
   base = word;
   answers = DICTIONARY.filter((w) => canMake(w, base));
   const validOrder = Array.isArray(saved?.order) && saved.order.slice().sort().join() === [...base].map((_, i) => i).join();
+  drag = null;
+  locked = new Set(validOrder && Array.isArray(saved.locked) ? saved.locked.filter((place) => Number.isInteger(place) && place >= 0 && place < base.length) : []);
   order = validOrder ? saved.order : newOrder([...base].map((_, i) => i));
   found = new Set(Array.isArray(saved?.found) ? saved.found.filter((w) => answers.includes(w)) : []);
   picked = [];
@@ -86,7 +92,7 @@ function save() {
   // Time left on the timer: 0 when it has run out, null when this puzzle has no timer.
   const left = timeUp ? 0 : clock ? Math.max(1, clock.end - Date.now()) : null;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, timerOn, left, revealed }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, locked: [...locked], timerOn, left, revealed }));
   } catch { /* Private browsing: the game still works, it just won't be remembered. */ }
 }
 
@@ -167,10 +173,29 @@ function buildRack() {
   tiles = [...base].map((ch, i) => {
     const tile = make('button', 'key tile', ch.toUpperCase());
     tile.type = 'button';
-    tile.addEventListener('click', () => toggle(i));
+    tile.addEventListener('click', (e) => {
+      if (dragged && e.detail) return; // detail is 0 when the keyboard pressed it
+      toggle(i);
+    });
     return tile;
   });
+  rack.classList.remove('sorting');
   rack.replaceChildren(...order.map((i) => tiles[i]));
+  $('locks').replaceChildren(...order.map((_, place) => {
+    const lock = $('lock').content.querySelector('button').cloneNode(true);
+    lock.addEventListener('click', () => toggleLock(place));
+    return lock;
+  }));
+}
+
+function renderLocks() {
+  $('locks').classList.toggle('off', !isPlaying());
+  [...$('locks').children].forEach((lock, place) => {
+    const isLocked = locked.has(place);
+    lock.setAttribute('aria-pressed', isLocked);
+    lock.setAttribute('aria-label', `Lock ${base[order[place]].toUpperCase()} in place`);
+    lock.title = isLocked ? 'Unlock this letter' : 'Lock this letter in place';
+  });
 }
 
 function render() {
@@ -188,6 +213,7 @@ function render() {
   $('next').hidden = !done;
   $('new-puzzle').hidden = done;
   drawTimer();
+  renderLocks();
   renderWord();
 }
 
@@ -436,21 +462,112 @@ function shootStar(from, party, around, delay) {
   star.animate(frames, { duration: party.time * (0.85 + Math.random() * 0.3), delay, fill: 'both' }).onfinish = () => star.remove();
 }
 
-function shuffle() {
-  const before = tiles.map((t) => t.offsetLeft);
+// ---------- Moving the letters ----------
+
+// Rearrange the rack, sliding each tile over from wherever it is now.
+function moveTiles(next) {
+  const spot = (tile) => {
+    const [x, y] = getComputedStyle(tile).translate.split(' ').map((n) => parseFloat(n) || 0);
+    return { x: tile.offsetLeft + x, y: y || 0 };
+  };
+  const before = tiles.map(spot);
   const focused = document.activeElement;
-  order = newOrder(order);
+  rack.classList.remove('sorting');
+  for (const tile of tiles) {
+    tile.classList.remove('dragging');
+    tile.style.translate = '';
+  }
+  order = next;
   rack.replaceChildren(...order.map((i) => tiles[i]));
-  if (tiles.includes(focused)) focused.focus();
+  if (tiles.includes(focused)) focused.focus({ preventScroll: true });
   if (!reducedMotion.matches) {
     tiles.forEach((tile, i) => {
-      const dx = before[i] - tile.offsetLeft;
+      const dx = before[i].x - tile.offsetLeft;
+      const dy = before[i].y;
       // "translate" stacks with the pressed state's "transform".
-      if (dx) tile.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+      if (dx || dy) tile.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
     });
   }
+  renderLocks();
   save();
 }
+
+function shuffle() {
+  drag = null; // moveTiles puts a tile being dragged back on the rack
+  const next = newOrder(order);
+  moveTiles(next || order);
+  if (next) return;
+  showMessage('Unlock to shuffle');
+  replay($('locks'), 'shake');
+}
+
+function toggleLock(place) {
+  if (!isPlaying()) return;
+  if (!locked.delete(place)) locked.add(place);
+  renderLocks();
+  save();
+}
+
+const DRAG_START = 6; // px the pointer moves before a press becomes a drag
+let drag = null;      // { tile, id, x, y, places, next }, where next is null until the tile moves
+let dragged = false;  // the last press was a drag, so its click shouldn't pick the tile
+
+// The rack with one tile moved to the open place nearest x. Locked tiles stay where they are.
+function orderWith(tile, x, places) {
+  const open = order.map((_, place) => place).filter((place) => !locked.has(place));
+  const nearest = open.reduce((a, b) => (Math.abs(places[b] - x) < Math.abs(places[a] - x) ? b : a));
+  const moving = open.map((place) => order[place]).filter((i) => i !== tile);
+  moving.splice(open.indexOf(nearest), 0, tile);
+  const next = order.slice();
+  open.forEach((place, n) => { next[place] = moving[n]; });
+  return next;
+}
+
+rack.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary || drag?.next) return;
+  dragged = false;
+  drag = null;
+  const tile = tiles.indexOf(e.target.closest('.tile'));
+  if (tile < 0 || e.button !== 0 || !isPlaying()) return;
+  drag = { tile, id: e.pointerId, x: e.clientX, y: e.clientY, places: order.map((i) => tiles[i].offsetLeft), next: null };
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== drag?.id) return;
+  if (!e.buttons) return endDrag(e); // let go outside the window
+  const el = tiles[drag.tile];
+  const from = order.indexOf(drag.tile);
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (!drag.next) {
+    if (Math.hypot(dx, dy) < DRAG_START) return;
+    if (locked.has(from)) {
+      replay($('locks').children[from], 'nudge');
+      drag = null;
+      return;
+    }
+    dragged = true;
+    el.setPointerCapture(e.pointerId);
+    el.getAnimations().forEach((a) => a.cancel()); // it may still be sliding from a shuffle
+    el.classList.add('dragging');
+    rack.classList.add('sorting');
+  }
+  // The tiles only look moved until the drop, since moving the button itself would end the drag.
+  drag.next = orderWith(drag.tile, drag.places[from] + dx, drag.places);
+  drag.next.forEach((i, place) => {
+    tiles[i].style.translate = i === drag.tile ? `${dx}px ${dy}px` : `${drag.places[place] - drag.places[order.indexOf(i)]}px 0`;
+  });
+});
+
+function endDrag(e) {
+  if (e.pointerId !== drag?.id) return;
+  const { next } = drag;
+  drag = null;
+  if (next) moveTiles(e.type === 'pointercancel' ? order : next);
+}
+
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
 
 // ---------- Holding Space for a new puzzle ----------
 
