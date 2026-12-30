@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&amp;display=swap">
 <!-- Browsers keep these files for hours. Raise both ?v= numbers when either file changes, so players get the new ones. -->
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header class="header">
@@ -34,7 +34,13 @@
       <p id="progress-text"></p>
       <div class="bar" aria-hidden="true"><div id="progress-bar"></div></div>
     </div>
-    <button type="button" class="key new-puzzle" id="new-puzzle" title="Or hold the spacebar"><span class="fill" id="hold-fill"></span><span class="label">New puzzle</span></button>
+    <div class="header-keys">
+      <button type="button" class="key header-key timer" id="timer" aria-pressed="false" aria-label="2-minute timer">
+        <svg id="timer-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2M9.5 2h5"/></svg>
+        <span id="timer-text" hidden></span>
+      </button>
+      <button type="button" class="key header-key" id="new-puzzle" title="Or hold the spacebar"><span class="fill" id="hold-fill"></span><span class="label">New puzzle</span></button>
+    </div>
   </div>
 </header>
 
@@ -70,6 +76,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
       </button>
     </form>
+    <div class="choices" id="choices" hidden>
+      <button type="button" class="key next light" id="keep-playing"><span>Keep playing <small>space</small></span></button>
+      <button type="button" class="key next" id="reveal"><span>Show words <small>enter</small></span></button>
+    </div>
     <button type="button" class="key next" id="next" hidden>Next puzzle</button>
   </div>
   <p class="sr-only" id="status" role="status"></p>
@@ -88,6 +98,6 @@
 </template>
 
 <script src="puzzles.js"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

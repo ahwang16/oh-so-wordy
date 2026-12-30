@@ -123,6 +123,12 @@ h1 {
     gap: 16px;
 }
 
+.header-keys {
+    flex: none;
+    display: flex;
+    gap: 8px;
+}
+
 .progress {
     flex: 1;
 }
@@ -221,6 +227,11 @@ h1 {
 
 .slot.missing {
     gap: 3px;
+}
+
+/* Words shown after giving up. */
+.slot.missed {
+    color: var(--tile-down-text);
 }
 
 .dot {
@@ -335,7 +346,7 @@ h1 {
     color: var(--submit-icon);
 }
 
-.new-puzzle {
+.header-key {
     --key: var(--shuffle);
     --key-edge: var(--shuffle-edge);
     --edge: 4px;
@@ -352,12 +363,32 @@ h1 {
     white-space: nowrap;
 }
 
-.new-puzzle .label {
+.header-key .label {
     position: relative;
 }
 
+/* A clock until it's started, then the time left. The width stays put as the digits change. */
+.timer {
+    width: 52px;
+    padding: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer svg {
+    width: 20px;
+}
+
+.timer[aria-pressed="true"] {
+    --key: var(--tile);
+    --key-edge: var(--tile-edge);
+}
+
+.timer.done {
+    animation: nudge .4s ease-out 2;
+}
+
 /* Fills from left to right while the spacebar is held. */
-.new-puzzle .fill {
+.header-key .fill {
     position: absolute;
     inset: 0;
     background: var(--tile);
@@ -373,6 +404,33 @@ h1 {
     margin-bottom: var(--edge);
     font-size: 18px;
     font-weight: 800;
+}
+
+.next.light {
+    --key: var(--shuffle);
+    --key-edge: var(--shuffle-edge);
+    color: var(--text);
+}
+
+/* When time runs out, these take the place of the word box. */
+.choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+}
+
+/* Keyboard hints, only where there's likely a keyboard. */
+.choices small {
+    display: none;
+    margin-left: .3em;
+    font-size: .7em;
+    opacity: .8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .choices small {
+        display: inline;
+    }
 }
 
 /* The word box is built like the keys: same corners, same raised edge, same heavy letters. */
@@ -458,6 +516,32 @@ h1 {
     }
 }
 
+/* Narrow phones: tighten the header so the word count stays on one line. */
+@media (max-width: 374px) {
+    .header-row {
+        gap: 10px;
+    }
+
+    .header-keys {
+        gap: 6px;
+    }
+
+    .header-key {
+        padding: 0 10px;
+    }
+
+    .timer {
+        width: 46px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 343px) {
+    .header p {
+        font-size: 13px;
+    }
+}
+
 /* Computers: words spread sideways, letters right below, and everything scales with the window.
    --u is 1px in a 1180 x 700 window and grows or shrinks from there. */
 @media (min-width: 900px) {
@@ -484,12 +568,21 @@ h1 {
         gap: calc(20 * var(--u));
     }
 
-    .new-puzzle {
+    .header-key {
         --edge: calc(5 * var(--u));
         height: calc(38 * var(--u));
         padding: 0 calc(16 * var(--u));
         border-radius: calc(10 * var(--u));
         font-size: calc(15 * var(--u));
+    }
+
+    .timer {
+        width: calc(56 * var(--u));
+        padding: 0;
+    }
+
+    .timer svg {
+        width: calc(20 * var(--u));
     }
 
     .header p {
@@ -617,7 +710,7 @@ h1 {
         margin: 0 0 4px;
     }
 
-    .short .new-puzzle {
+    .short .header-key {
         height: 32px;
     }
 

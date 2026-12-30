@@ -55,6 +55,15 @@ function load(word, saved) {
   order = validOrder ? saved.order : newOrder([...base].map((_, i) => i));
   found = new Set(Array.isArray(saved?.found) ? saved.found.filter((w) => answers.includes(w)) : []);
   picked = [];
+  revealed = false;
+  timeUp = false;
+  stopClock();
+  if (timerOn && !isDone()) {
+    // A saved puzzle picks up where it left off. It has no time left to load if the player chose to keep playing.
+    const left = saved ? saved.left : TIMER_LENGTH;
+    if (left === 0) timeUp = true;
+    else if (left > 0) startClock(Math.min(left, TIMER_LENGTH));
+  }
   buildInventory();
   buildRack();
   clearMessage();
@@ -62,7 +71,7 @@ function load(word, saved) {
   render();
   save();
   // Ready to type right away. Skipped on touch screens, where it would open the keyboard.
-  if (hasMouse.matches && !isDone()) focusInput();
+  if (hasMouse.matches && isPlaying()) focusInput();
 }
 
 function newPuzzle() {
@@ -74,15 +83,18 @@ function newPuzzle() {
 }
 
 function save() {
+  // Time left on the timer: 0 when it has run out, null when this puzzle has no timer.
+  const left = timeUp ? 0 : clock ? Math.max(1, clock.end - Date.now()) : null;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, timerOn, left, revealed }));
   } catch { /* Private browsing: the game still works, it just won't be remembered. */ }
 }
 
 function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (PUZZLES.includes(saved?.base)) return load(saved.base, saved);
+    timerOn = saved?.timerOn === true;
+    if (PUZZLES.includes(saved?.base) && !saved.revealed) return load(saved.base, saved);
   } catch { /* Unreadable save: start fresh. */ }
   newPuzzle();
 }
@@ -125,16 +137,18 @@ function buildInventory() {
 function drawSlot(word, reveal) {
   const slot = slots.get(word);
   const isFound = found.has(word);
+  const shown = isFound || revealed;
   const center = (el) => { const box = el.getBoundingClientRect(); return box.left + box.width / 2; };
   const dots = reveal ? [...slot.children].map(center) : [];
-  slot.classList.toggle('missing', !isFound);
+  slot.classList.toggle('missing', !shown);
+  slot.classList.toggle('missed', shown && !isFound);
   slot.classList.toggle('reveal', Boolean(reveal));
   slot.replaceChildren();
-  if (!isFound) {
+  if (!shown) {
     slot.setAttribute('aria-label', `${word.length}-letter word, not found yet`);
     for (let i = 0; i < word.length; i++) slot.append(make('span', 'dot'));
   } else if (reveal) {
-    slot.setAttribute('aria-label', word);
+    slot.setAttribute('aria-label', isFound ? word : `${word}, missed`);
     [...word.toUpperCase()].forEach((ch, i) => {
       const letter = make('span', '', ch);
       letter.style.setProperty('--i', i);
@@ -160,17 +174,20 @@ function buildRack() {
 }
 
 function render() {
-  const done = found.size === answers.length;
-  $('progress-text').textContent = done ? 'You found every word!' : `${found.size} of ${answers.length} words found`;
+  const done = isDone();
+  const count = `${found.size} of ${answers.length}`;
+  $('progress-text').textContent = foundAll() ? 'You found every word!' : timeUp ? `Time’s up! ${count}` : `${count} words found`;
   $('progress-bar').style.width = `${(100 * found.size) / answers.length}%`;
   for (const { words, element, count } of columns) {
     const n = words.filter((w) => found.has(w)).length;
     count.textContent = `${n}/${words.length}`;
     element.classList.toggle('complete', n === words.length);
   }
-  $('entry').hidden = done;
+  $('entry').hidden = !isPlaying();
+  $('choices').hidden = !timeUp;
   $('next').hidden = !done;
   $('new-puzzle').hidden = done;
+  drawTimer();
   renderWord();
 }
 
@@ -214,10 +231,12 @@ function say(message) {
 
 // ---------- Playing ----------
 
-const isDone = () => found.size === answers.length;
+const foundAll = () => found.size === answers.length;
+const isDone = () => revealed || foundAll();
+const isPlaying = () => !isDone() && !timeUp;
 
 function toggle(i) {
-  if (isDone()) return;
+  if (!isPlaying()) return;
   picked = picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i];
   renderWord();
 }
@@ -251,7 +270,7 @@ function reject(message) {
 
 function submit() {
   const word = spell(picked);
-  if (!word || isDone()) return;
+  if (!word || !isPlaying()) return;
   if (word.length < 3) return reject('3 letters or more');
   if (!answers.includes(word)) return reject('Not on the list');
   slots.get(word).scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
@@ -260,6 +279,7 @@ function submit() {
     return reject('Already found');
   }
   found.add(word);
+  if (isDone()) stopClock();
   picked = [];
   clearMessage();
   drawSlot(word, true);
@@ -276,6 +296,86 @@ function submit() {
   } else {
     say(`${word}. ${found.size} of ${answers.length} words found`);
   }
+}
+
+// ---------- Optional timer ----------
+
+const TIMER_LENGTH = 2 * 60 * 1000;
+const TIME_UP_PAUSE = 800; // ms before the choices work, so a key or tap meant for the game doesn't pick one
+let timerOn = false; // the player's setting: whether each new puzzle starts with a timer
+let clock = null;    // while counting down: { end, ticking }
+let timeUp = false;  // waiting for the player to keep playing or see the words
+let timeUpAt = 0;
+let revealed = false; // gave up on this puzzle and saw the missed words
+
+function startClock(time) {
+  stopClock();
+  clock = { end: Date.now() + time, ticking: setInterval(tick, 200) };
+}
+
+function stopClock() {
+  clearInterval(clock?.ticking);
+  clock = null;
+}
+
+// Counts from the time of day, so it stays right when the browser slows down a background tab.
+function tick() {
+  if (Date.now() < clock.end) return drawTimer();
+  stopClock();
+  stopHold();
+  timeUp = true;
+  timeUpAt = Date.now();
+  document.activeElement?.blur(); // so Space and Enter make the choice instead of pressing a button
+  render();
+  save();
+  replay($('timer'), 'done');
+  say(`Time’s up! ${found.size} of ${answers.length} words found. Press Space to keep playing or Enter to see the words`);
+}
+
+function toggleTimer() {
+  timerOn = !timerOn;
+  if (!timerOn) {
+    stopClock();
+    timeUp = false;
+  } else if (isPlaying()) startClock(TIMER_LENGTH);
+  render();
+  save();
+  say(timerOn ? 'Timer on. 2 minutes for each puzzle' : 'Timer off');
+  if (hasMouse.matches && isPlaying()) focusInput();
+}
+
+// The rest of this puzzle has no timer. The next one does.
+function keepPlaying() {
+  if (!timeUp || Date.now() - timeUpAt < TIME_UP_PAUSE) return;
+  timeUp = false;
+  render();
+  save();
+  say('Keep playing, no timer');
+  if (hasMouse.matches) focusInput();
+}
+
+function revealWords() {
+  if (!timeUp || Date.now() - timeUpAt < TIME_UP_PAUSE) return;
+  timeUp = false;
+  revealed = true;
+  picked = [];
+  render();
+  answers.filter((w) => !found.has(w)).forEach((w) => drawSlot(w, true));
+  save();
+  $('next').focus({ preventScroll: true });
+  say('Here are the words you missed. Press Enter for the next puzzle');
+}
+
+function drawTimer() {
+  const button = $('timer');
+  const counting = Boolean(clock) || timeUp;
+  button.setAttribute('aria-pressed', timerOn);
+  button.title = `Turn the timer ${timerOn ? 'off' : 'on'} (Shift + T)`;
+  // SVG elements have no "hidden" property, only the attribute.
+  $('timer-icon').toggleAttribute('hidden', counting);
+  $('timer-text').hidden = !counting;
+  const seconds = clock ? Math.max(0, Math.ceil((clock.end - Date.now()) / 1000)) : 0;
+  $('timer-text').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
 // ---------- Celebrating a word ----------
@@ -438,6 +538,37 @@ $('new-puzzle').addEventListener('click', (e) => {
   newPuzzle();
 });
 
+$('timer').addEventListener('mousedown', (e) => e.preventDefault()); // keeps a phone's keyboard open
+$('timer').addEventListener('click', toggleTimer);
+$('keep-playing').addEventListener('click', keepPlaying);
+$('reveal').addEventListener('click', revealWords);
+
+// Closing the page pauses the timer. Phones may only report the page being hidden.
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+// Shift + T switches the timer, or just T when there's no word to type it in.
+// Skipped on touch screens, where the on-screen keyboard's capitals can look like Shift.
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 't' || e.ctrlKey || e.metaKey || e.altKey || !hasMouse.matches) return;
+  if (!e.shiftKey && isPlaying()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation(); // don't type it too
+  stopHold();
+  if (!e.repeat) toggleTimer();
+});
+
+// Between rounds, Space keeps playing and Enter shows the words, then starts the next puzzle.
+document.addEventListener('keydown', (e) => {
+  if (isPlaying() || (e.key !== ' ' && e.key !== 'Enter') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest('button') && !e.repeat) return; // a focused button gets pressed as usual
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.repeat) return;
+  if (timeUp) (e.key === ' ' ? keepPlaying : revealWords)();
+  else if (e.key === 'Enter') newPuzzle();
+});
+
 // Clicking a tile or button leaves the cursor in the text box.
 document.querySelector('.controls').addEventListener('mousedown', (e) => {
   if (e.target.closest('button')) e.preventDefault();
@@ -446,7 +577,7 @@ document.querySelector('.controls').addEventListener('mousedown', (e) => {
 // Space shuffles, and holding it starts a new puzzle. On a focused button, it presses that button.
 document.addEventListener('keydown', (e) => {
   if (e.key !== ' ') stopHold(); // typing on means the hold wasn't meant
-  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || isDone() || e.target.closest('button')) return;
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || !isPlaying() || e.target.closest('button')) return;
   e.preventDefault();
   if (e.repeat) return;
   shuffle();
@@ -457,7 +588,7 @@ window.addEventListener('blur', stopHold);
 
 // Typing works without clicking into the text box first.
 document.addEventListener('keydown', (e) => {
-  if (e.target === input || e.ctrlKey || e.metaKey || e.altKey || isDone()) return;
+  if (e.target === input || e.ctrlKey || e.metaKey || e.altKey || !isPlaying()) return;
   if (/^[a-z]$/i.test(e.key)) { setTyped(spell(picked) + e.key); focusInput(); }
   else if (e.key === 'Backspace') { picked = picked.slice(0, -1); renderWord(); focusInput(); }
   else if (e.key === 'Enter' && (e.target.classList.contains('tile') || e.target.tagName !== 'BUTTON')) submit();

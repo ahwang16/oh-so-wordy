@@ -2,13 +2,15 @@
   <img src="brand/logo.svg" alt="oh so wordy!" width="420">
 </p>
 
-A cozy word unscrambling game. You get seven letters, and your goal is to find every word they can make. There's no timer and no score: just a list of blanks to fill in.
+A cozy word unscrambling game. You get seven letters, and your goal is to find every word they can make. There's no score, just a list of blanks to fill in, and an optional timer if you want a challenge.
 
 ## How to play
 
 - Make words of three or more letters. Each tile can be used once per word.
 - The blanks show how many words are left and how long they are.
 - Find every word to finish the puzzle. At least one uses all seven letters.
+
+For a challenge, press the clock to play with a 2-minute timer. It stays on for every new puzzle until you turn it off. When time's up, you can keep playing that puzzle without the timer, or see the words you missed and move on.
 
 Your current puzzle is saved in your browser, so you can close the tab and come back to it.
 
@@ -23,6 +25,9 @@ You can click or tap the tiles, or use the keyboard:
 | Enter | Submit the word |
 | Space | Shuffle the tiles |
 | Hold Space | Start a new puzzle |
+| Shift + T | Turn the timer on or off (just T between puzzles) |
+
+When time's up, Space keeps playing and Enter shows the words. Press Enter again for the next puzzle.
 
 ## Run it locally
 
