@@ -296,13 +296,22 @@ input.addEventListener('input', () => setTyped(input.value));
 $('entry').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
 $('shuffle').addEventListener('click', shuffle);
 $('next').addEventListener('click', newPuzzle);
-$('new-puzzle').addEventListener('click', () => {
+$('new-puzzle').addEventListener('click', (e) => {
+  // After a mouse click, let go of the button so Space shuffles instead of pressing it again.
+  if (e.detail) e.currentTarget.blur();
   if (!found.size || confirm('Start a new puzzle? The words you found in this one will be cleared.')) newPuzzle();
 });
 
 // Clicking a tile or button leaves the cursor in the text box.
 document.querySelector('.controls').addEventListener('mousedown', (e) => {
   if (e.target.closest('button')) e.preventDefault();
+});
+
+// Space shuffles, except on a focused button, where it presses that button.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || isDone() || e.target.closest('button')) return;
+  e.preventDefault();
+  if (!e.repeat) shuffle();
 });
 
 // Typing works without clicking into the text box first.
