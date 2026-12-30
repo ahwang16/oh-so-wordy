@@ -1,0 +1,318 @@
+'use strict';
+
+const SAVE_KEY = 'oh-so-wordy';
+const $ = (id) => document.getElementById(id);
+const input = $('word');
+const rack = $('rack');
+const hasMouse = matchMedia('(hover: hover) and (pointer: fine)');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+let base = '';      // the 7-letter word the rack comes from
+let answers = [];   // every word to find
+let found = new Set();
+let order = [];     // rack order, as indexes into base
+let picked = [];    // tiles in the current word, as indexes into base
+let tiles = [];     // tile buttons, by index into base
+let columns = [];   // { words, element, count }
+let slots = new Map();
+
+// ---------- Puzzle setup ----------
+
+function canMake(word, letters) {
+  const left = letters.split('');
+  return [...word].every((ch) => {
+    const i = left.indexOf(ch);
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+}
+
+function shuffled(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+const spell = (indexes) => indexes.map((i) => base[i]).join('');
+
+// A new order that looks different and never gives the long word away.
+function newOrder(current) {
+  const before = spell(current);
+  let next;
+  do next = shuffled(current);
+  while (spell(next) === before || answers.includes(spell(next)));
+  return next;
+}
+
+function load(word, saved) {
+  base = word;
+  answers = DICTIONARY.filter((w) => canMake(w, base));
+  const validOrder = Array.isArray(saved?.order) && saved.order.slice().sort().join() === [...base].map((_, i) => i).join();
+  order = validOrder ? saved.order : newOrder([...base].map((_, i) => i));
+  found = new Set(Array.isArray(saved?.found) ? saved.found.filter((w) => answers.includes(w)) : []);
+  picked = [];
+  buildInventory();
+  buildRack();
+  clearMessage();
+  $('inventory').scrollTop = 0;
+  render();
+  save();
+  // Ready to type right away. Skipped on touch screens, where it would open the keyboard.
+  if (hasMouse.matches && !isDone()) focusInput();
+}
+
+function newPuzzle() {
+  let word;
+  do word = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+  while (word === base);
+  load(word);
+}
+
+function save() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order }));
+  } catch { /* Private browsing: the game still works, it just won't be remembered. */ }
+}
+
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (PUZZLES.includes(saved?.base)) return load(saved.base, saved);
+  } catch { /* Unreadable save: start fresh. */ }
+  newPuzzle();
+}
+
+// ---------- Drawing ----------
+
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function buildInventory() {
+  slots = new Map();
+  columns = [];
+  for (let n = 3; n <= base.length; n++) {
+    const words = answers.filter((w) => w.length === n);
+    if (!words.length) continue;
+    const element = make('section', 'column');
+    element.style.setProperty('--letters', n);
+    // On wide screens each length splits into even columns of up to eight words.
+    element.style.setProperty('--rows', Math.ceil(words.length / Math.ceil(words.length / 8)));
+    const count = make('p', 'count');
+    const list = make('ul');
+    for (const word of words) {
+      const slot = make('li', 'slot');
+      slots.set(word, slot);
+      drawSlot(word);
+      list.append(slot);
+    }
+    const head = make('div', 'head');
+    head.append(make('h2', '', `${n} letters`), count);
+    element.append(head, list);
+    columns.push({ words, element, count });
+  }
+  // Longer words get wider columns, and widths never change as words are found.
+  $('columns').style.gridTemplateColumns = columns
+    .map((c) => `minmax(0, ${Math.max(4.3, c.words[0].length * 0.85)}fr)`).join(' ');
+  $('columns').replaceChildren(...columns.map((c) => c.element));
+}
+
+function drawSlot(word, reveal) {
+  const slot = slots.get(word);
+  const isFound = found.has(word);
+  slot.classList.toggle('missing', !isFound);
+  slot.classList.toggle('reveal', Boolean(reveal));
+  slot.replaceChildren();
+  if (!isFound) {
+    slot.setAttribute('aria-label', `${word.length}-letter word, not found yet`);
+    for (let i = 0; i < word.length; i++) slot.append(make('span', 'dot'));
+  } else if (reveal) {
+    slot.setAttribute('aria-label', word);
+    [...word.toUpperCase()].forEach((ch, i) => {
+      const letter = make('span', '', ch);
+      letter.style.setProperty('--i', i);
+      slot.append(letter);
+    });
+  } else {
+    slot.removeAttribute('aria-label');
+    slot.textContent = word.toUpperCase();
+  }
+}
+
+function buildRack() {
+  tiles = [...base].map((ch, i) => {
+    const tile = make('button', 'key tile', ch.toUpperCase());
+    tile.type = 'button';
+    tile.addEventListener('click', () => toggle(i));
+    return tile;
+  });
+  rack.replaceChildren(...order.map((i) => tiles[i]));
+}
+
+function render() {
+  const done = found.size === answers.length;
+  $('progress-text').textContent = done ? 'You found every word!' : `${found.size} of ${answers.length} words found`;
+  $('progress-bar').style.width = `${(100 * found.size) / answers.length}%`;
+  for (const { words, element, count } of columns) {
+    const n = words.filter((w) => found.has(w)).length;
+    count.textContent = `${n}/${words.length}`;
+    element.classList.toggle('complete', n === words.length);
+  }
+  $('entry').hidden = done;
+  $('next').hidden = !done;
+  $('new-puzzle').hidden = done;
+  renderWord();
+}
+
+function renderWord() {
+  const word = spell(picked).toUpperCase();
+  if (input.value !== word) input.value = word;
+  tiles.forEach((tile, i) => tile.setAttribute('aria-pressed', picked.includes(i)));
+}
+
+function replay(el, className) {
+  el.classList.remove(className);
+  void el.offsetWidth; // restart the animation
+  el.classList.add(className);
+}
+
+let messageTimer;
+
+function clearMessage() {
+  clearTimeout(messageTimer);
+  input.classList.remove('message');
+  input.placeholder = 'Make a word';
+}
+
+function showMessage(message) {
+  clearMessage();
+  input.placeholder = message;
+  input.classList.add('message');
+  messageTimer = setTimeout(clearMessage, 1600);
+  say(message);
+}
+
+function focusInput() {
+  input.focus({ preventScroll: true });
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function say(message) {
+  $('status').textContent = '';
+  requestAnimationFrame(() => { $('status').textContent = message; });
+}
+
+// ---------- Playing ----------
+
+const isDone = () => found.size === answers.length;
+
+function toggle(i) {
+  if (isDone()) return;
+  picked = picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i];
+  renderWord();
+}
+
+// Match typed letters to tiles, keeping tiles already in use and dropping letters not on the rack.
+function setTyped(text) {
+  const next = [];
+  let missing = '';
+  for (const ch of text.toLowerCase()) {
+    const free = (i) => base[i] === ch && !next.includes(i);
+    const tile = [picked[next.length], ...picked, ...order].find((i) => i !== undefined && free(i));
+    if (tile !== undefined) next.push(tile);
+    else if (/[a-z]/.test(ch)) missing = ch;
+  }
+  picked = next;
+  renderWord();
+  if (missing) {
+    const message = base.includes(missing) ? `No more ${missing.toUpperCase()}s` : `No ${missing.toUpperCase()} in this puzzle`;
+    if (picked.length) say(message);
+    else showMessage(message);
+    replay(input, 'shake');
+  }
+}
+
+function reject(message) {
+  picked = [];
+  renderWord();
+  showMessage(message);
+  replay(input, 'shake');
+}
+
+function submit() {
+  const word = spell(picked);
+  if (!word || isDone()) return;
+  if (word.length < 3) return reject('3 letters or more');
+  if (!answers.includes(word)) return reject('Not on the list');
+  slots.get(word).scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  if (found.has(word)) {
+    replay(slots.get(word), 'again');
+    return reject('Already found');
+  }
+  found.add(word);
+  picked = [];
+  clearMessage();
+  drawSlot(word, true);
+  render();
+  save();
+  if (isDone()) {
+    say('You found every word!');
+    order.forEach((tile, i) => {
+      tiles[tile].style.setProperty('--i', i);
+      tiles[tile].classList.add('cheer');
+    });
+    $('next').focus({ preventScroll: true });
+  } else {
+    say(`${word}. ${found.size} of ${answers.length} words found`);
+  }
+}
+
+function shuffle() {
+  const before = tiles.map((t) => t.offsetLeft);
+  const focused = document.activeElement;
+  order = newOrder(order);
+  rack.replaceChildren(...order.map((i) => tiles[i]));
+  if (tiles.includes(focused)) focused.focus();
+  if (!reducedMotion.matches) {
+    tiles.forEach((tile, i) => {
+      const dx = before[i] - tile.offsetLeft;
+      // "translate" stacks with the pressed state's "transform".
+      if (dx) tile.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+    });
+  }
+  save();
+}
+
+// ---------- Events ----------
+
+input.addEventListener('input', () => setTyped(input.value));
+$('entry').addEventListener('submit', (e) => { e.preventDefault(); submit(); });
+$('shuffle').addEventListener('click', shuffle);
+$('next').addEventListener('click', newPuzzle);
+$('new-puzzle').addEventListener('click', () => {
+  if (!found.size || confirm('Start a new puzzle? The words you found in this one will be cleared.')) newPuzzle();
+});
+
+// Clicking a tile or button leaves the cursor in the text box.
+document.querySelector('.controls').addEventListener('mousedown', (e) => {
+  if (e.target.closest('button')) e.preventDefault();
+});
+
+// Typing works without clicking into the text box first.
+document.addEventListener('keydown', (e) => {
+  if (e.target === input || e.ctrlKey || e.metaKey || e.altKey || isDone()) return;
+  if (/^[a-z]$/i.test(e.key)) { setTyped(spell(picked) + e.key); focusInput(); }
+  else if (e.key === 'Backspace') { picked = picked.slice(0, -1); renderWord(); focusInput(); }
+  else if (e.key === 'Enter' && (e.target.classList.contains('tile') || e.target.tagName !== 'BUTTON')) submit();
+  else return;
+  e.preventDefault();
+});
+
+restore();
