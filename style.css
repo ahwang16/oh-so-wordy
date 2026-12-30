@@ -510,7 +510,7 @@ h1 {
 }
 
 /* Keyboard hints, only where there's likely a keyboard. */
-.choices small {
+.next small {
     display: none;
     margin-left: .3em;
     font-size: .7em;
@@ -518,7 +518,7 @@ h1 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .choices small {
+    .next small {
         display: inline;
     }
 }

@@ -28,6 +28,7 @@ You can click or tap the tiles, or use the keyboard:
 | Space | Shuffle the unlocked tiles |
 | Hold Space | Start a new puzzle |
 | Shift + T | Turn the timer on or off (just T between puzzles) |
+| Shift + P | Pause or resume the timer |
 
 When time's up, Space keeps playing and Enter shows the words. Press Enter again for the next puzzle.
 

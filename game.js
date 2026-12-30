@@ -68,7 +68,10 @@ function load(word, saved) {
     // A saved puzzle picks up where it left off. It has no time left to load if the player chose to keep playing.
     const left = saved ? saved.left : TIMER_LENGTH;
     if (left === 0) timeUp = true;
-    else if (left > 0) startClock(Math.min(left, TIMER_LENGTH));
+    else if (left > 0) {
+      startClock(Math.min(left, TIMER_LENGTH));
+      if (saved?.paused) pauseClock();
+    }
   }
   buildInventory();
   buildRack();
@@ -90,9 +93,9 @@ function newPuzzle() {
 
 function save() {
   // Time left on the timer: 0 when it has run out, null when this puzzle has no timer.
-  const left = timeUp ? 0 : clock ? Math.max(1, clock.end - Date.now()) : null;
+  const left = timeUp ? 0 : paused || (clock ? timeLeft() : null);
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, locked: [...locked], timerOn, left, revealed }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, locked: [...locked], timerOn, left, paused: paused > 0, revealed }));
   } catch { /* Private browsing: the game still works, it just won't be remembered. */ }
 }
 
@@ -210,6 +213,7 @@ function render() {
   }
   $('entry').hidden = !isPlaying();
   $('choices').hidden = !timeUp;
+  $('resume').hidden = !paused;
   $('next').hidden = !done;
   $('new-puzzle').hidden = done;
   drawTimer();
@@ -259,7 +263,7 @@ function say(message) {
 
 const foundAll = () => found.size === answers.length;
 const isDone = () => revealed || foundAll();
-const isPlaying = () => !isDone() && !timeUp;
+const isPlaying = () => !isDone() && !timeUp && !paused;
 
 function toggle(i) {
   if (!isPlaying()) return;
@@ -330,6 +334,7 @@ const TIMER_LENGTH = 2 * 60 * 1000;
 const TIME_UP_PAUSE = 800; // ms before the choices work, so a key or tap meant for the game doesn't pick one
 let timerOn = false; // the player's setting: whether each new puzzle starts with a timer
 let clock = null;    // while counting down: { end, ticking }
+let paused = 0;      // ms left on a paused clock, or 0 when it isn't paused
 let timeUp = false;  // waiting for the player to keep playing or see the words
 let timeUpAt = 0;
 let revealed = false; // gave up on this puzzle and saw the missed words
@@ -342,6 +347,28 @@ function startClock(time) {
 function stopClock() {
   clearInterval(clock?.ticking);
   clock = null;
+  paused = 0;
+}
+
+const timeLeft = () => Math.max(1, clock.end - Date.now());
+
+function pauseClock() {
+  const left = timeLeft();
+  stopClock();
+  paused = left;
+}
+
+// Nothing can be played while the clock is paused.
+function togglePause() {
+  if (paused) startClock(paused);
+  else if (clock) {
+    pauseClock();
+    document.activeElement?.blur();
+  } else return;
+  render();
+  save();
+  say(paused ? 'Paused. Press Shift + P to resume' : 'Timer running');
+  if (hasMouse.matches && isPlaying()) focusInput();
 }
 
 // Counts from the time of day, so it stays right when the browser slows down a background tab.
@@ -394,13 +421,13 @@ function revealWords() {
 
 function drawTimer() {
   const button = $('timer');
-  const counting = Boolean(clock) || timeUp;
+  const counting = Boolean(clock) || timeUp || paused > 0;
   button.setAttribute('aria-pressed', timerOn);
   button.title = `Turn the timer ${timerOn ? 'off' : 'on'} (Shift + T)`;
   // SVG elements have no "hidden" property, only the attribute.
   $('timer-icon').toggleAttribute('hidden', counting);
   $('timer-text').hidden = !counting;
-  const seconds = clock ? Math.max(0, Math.ceil((clock.end - Date.now()) / 1000)) : 0;
+  const seconds = Math.ceil((clock ? Math.max(0, clock.end - Date.now()) : paused) / 1000);
   $('timer-text').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
@@ -657,6 +684,7 @@ $('new-puzzle').addEventListener('click', (e) => {
 
 $('timer').addEventListener('mousedown', (e) => e.preventDefault()); // keeps a phone's keyboard open
 $('timer').addEventListener('click', toggleTimer);
+$('resume').addEventListener('click', togglePause);
 $('keep-playing').addEventListener('click', keepPlaying);
 $('reveal').addEventListener('click', revealWords);
 
@@ -668,11 +696,21 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 // Skipped on touch screens, where the on-screen keyboard's capitals can look like Shift.
 document.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 't' || e.ctrlKey || e.metaKey || e.altKey || !hasMouse.matches) return;
-  if (!e.shiftKey && isPlaying()) return;
+  if (!e.shiftKey && (isPlaying() || paused)) return;
   e.preventDefault();
   e.stopImmediatePropagation(); // don't type it too
   stopHold();
   if (!e.repeat) toggleTimer();
+});
+
+// Shift + P pauses and resumes the timer. With no time to pause, it types a P as usual.
+document.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 'p' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !hasMouse.matches) return;
+  if (!clock && !paused) return;
+  e.preventDefault();
+  e.stopImmediatePropagation(); // don't type it too
+  stopHold();
+  if (!e.repeat) togglePause();
 });
 
 // Between rounds, Space keeps playing and Enter shows the words, then starts the next puzzle.
@@ -683,7 +721,7 @@ document.addEventListener('keydown', (e) => {
   e.stopImmediatePropagation();
   if (e.repeat) return;
   if (timeUp) (e.key === ' ' ? keepPlaying : revealWords)();
-  else if (e.key === 'Enter') newPuzzle();
+  else if (e.key === 'Enter' && !paused) newPuzzle();
 });
 
 // Clicking a tile or button leaves the cursor in the text box.
