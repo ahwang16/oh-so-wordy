@@ -121,6 +121,13 @@ Animations should be quick, understated, and not interrupt gameplay.
 - Minimal visual clutter.
 - Unhurried, intellectually engaging gameplay.
 
+## Decisions
+
+- Minimum accepted word length: 3 letters.
+- Language: standard American English.
+- Dictionary: SCOWL 2020.12.07, as the only dictionary (no bonus words). Lists are in `data/scowl/`; combine `english-words.*` and `american-words.*` up to size 50.
+- Dictionary size cutoff: 50.
+
 ## Still to explore
 
 - Wordmark typography and capitalization.
@@ -129,7 +136,7 @@ Animations should be quick, understated, and not interrupt gameplay.
 - Exact placeholder size and treatment.
 - Additional ice cream palettes.
 - Responsive inventory layout for smaller screens and large word sets.
-- Dictionary selection and minimum accepted word length.
+- Target number of words per puzzle (30 to 70 suggested, not decided; PLANETS has 142 at size 50).
 - Puzzle selection, hints, and other gameplay details.
 
 The visual direction is established, but these remaining details are not finalized. Keep the design flexible enough to experiment with them.
