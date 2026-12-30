@@ -109,8 +109,9 @@ h1 {
     height: 44px;
 }
 
-/* The logo only shows on computers, where there is room beside the letters. */
-.logo {
+/* The logo and shortcuts only show on computers, where there is room beside the letters. */
+.side,
+.shortcuts {
     display: none;
 }
 
@@ -741,13 +742,18 @@ h1 {
         gap: calc(3 * var(--u));
     }
 
-    .logo {
-        display: block;
+    .side {
+        display: grid;
+        justify-items: start;
+        gap: calc(12 * var(--u));
         position: absolute;
         left: calc(28 * var(--u));
         top: 50%;
-        height: calc(64 * var(--u));
         transform: translateY(-50%);
+    }
+
+    .logo {
+        height: calc(64 * var(--u));
     }
 
     .panel {
@@ -783,6 +789,35 @@ h1 {
 
     .next {
         font-size: calc(20 * var(--u));
+    }
+}
+
+/* Keyboard shortcuts, under the logo. Touch screens don't get them, however wide. */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    .shortcuts {
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        gap: calc(4 * var(--u)) calc(10 * var(--u));
+        margin: 0;
+        font-size: max(10px, calc(12 * var(--u)));
+        line-height: 1.3;
+        color: var(--text-soft);
+        white-space: nowrap;
+    }
+
+    .shortcuts dd {
+        margin: 0;
+    }
+
+    .shortcuts kbd {
+        display: inline-block;
+        padding: 0 .4em;
+        border-radius: .35em;
+        background: var(--shuffle);
+        box-shadow: 0 1px 0 var(--shuffle-edge);
+        font: inherit;
+        font-weight: 800;
     }
 }
 

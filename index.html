@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&amp;display=swap">
 <!-- Browsers keep these files for hours. Raise both ?v= numbers when either file changes, so players get the new ones. -->
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="header">
@@ -49,6 +49,7 @@
 </main>
 
 <footer class="panel">
+  <div class="side">
   <!-- Copy of brand/logo.svg, inline so it can use the color scheme. -->
 <svg class="logo" viewBox="0 0 776 338" aria-hidden="true">
 <path fill="none" stroke="#E8A3DE" style="stroke:var(--logo-light,#E8A3DE)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M104 30Q246 110 388 30 M388 30Q530 110 672 30"/>
@@ -64,6 +65,14 @@
 <g transform="translate(553.0 238.0) rotate(-8.49)"><rect x="-50" y="-24" width="100" height="100" rx="16" fill="#E8A3DE" style="fill:var(--logo-light,#E8A3DE)"/></g><g transform="translate(562.0 229.0) rotate(-8.49)"><rect x="-50" y="-24" width="100" height="100" rx="16" fill="#FFFCF7" stroke="#E8A3DE" stroke-width="6" style="fill:var(--logo-face,#FFFCF7);stroke:var(--logo-light,#E8A3DE)"/><path fill="#BF52AA" style="fill:var(--logo-dark,#BF52AA)" d="M-6.31 63.66Q-8.47 63.66 -9.85 62.52Q-11.24 61.38 -11.52 59.52Q-11.81 57.66 -10.88 55.58L-5.29 43.3V48.4L-19.95 14.7Q-20.85 12.54 -20.54 10.69Q-20.23 8.84 -18.68 7.7Q-17.13 6.57 -14.45 6.57Q-12.18 6.57 -10.79 7.61Q-9.41 8.65 -8.29 11.6L1.51 36.43H-1.13L8.99 11.49Q10.11 8.67 11.59 7.62Q13.07 6.57 15.54 6.57Q17.68 6.57 18.96 7.7Q20.25 8.84 20.55 10.66Q20.85 12.48 19.87 14.65L0.35 58.89Q-0.91 61.68 -2.43 62.67Q-3.95 63.66 -6.31 63.66Z"/></g>
 <g transform="translate(669.0 214.9) rotate(-13.97)"><rect x="-50" y="-24" width="100" height="100" rx="16" fill="#E8A3DE" style="fill:var(--logo-light,#E8A3DE)"/></g><g transform="translate(678.0 205.9) rotate(-13.97)"><rect x="-50" y="-24" width="100" height="100" rx="16" fill="#FFFCF7" stroke="#E8A3DE" stroke-width="6" style="fill:var(--logo-face,#FFFCF7);stroke:var(--logo-light,#E8A3DE)"/><path fill="#BF52AA" style="fill:var(--logo-dark,#BF52AA)" d="M0.04 37.4Q-1.85 37.4 -2.93 36.21Q-4.01 35.02 -4.25 32.86L-6.92 4.4Q-7.33 0.73 -5.48 -1.55Q-3.63 -3.84 0.04 -3.84Q3.65 -3.84 5.46 -1.55Q7.27 0.73 6.87 4.4L4.19 32.86Q4.01 35.02 2.94 36.21Q1.87 37.4 0.04 37.4ZM0.04 55.84Q-3.25 55.84 -5.2 53.85Q-7.15 51.86 -7.15 48.7Q-7.15 45.6 -5.2 43.65Q-3.25 41.71 0.04 41.71Q3.41 41.71 5.28 43.65Q7.15 45.6 7.15 48.7Q7.15 51.86 5.28 53.85Q3.41 55.84 0.04 55.84Z"/></g>
 </svg>
+    <dl class="shortcuts" aria-label="Keyboard shortcuts">
+      <dt><kbd>enter</kbd></dt><dd>Submit</dd>
+      <dt><kbd>space</kbd></dt><dd>Shuffle</dd>
+      <dt>hold <kbd>space</kbd></dt><dd>New puzzle</dd>
+      <dt><kbd>shift</kbd> + <kbd>T</kbd></dt><dd>Timer on/off</dd>
+      <dt><kbd>shift</kbd> + <kbd>P</kbd></dt><dd>Pause timer</dd>
+    </dl>
+  </div>
   <div class="controls">
     <div class="locks" id="locks" role="group" aria-label="Lock letters in place"></div>
     <div class="rack" id="rack" role="group" aria-label="Letters"></div>
@@ -106,6 +115,6 @@
 </template>
 
 <script src="puzzles.js"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
