@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3FDF9">
 <title>oh so wordy!</title>
+<!-- Use the saved puzzle's colors from the start, so the page doesn't flash another flavor while it loads. -->
+<script>
+try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('oh-so-wordy')).scheme || 'mint-chip'; } catch {}
+</script>
 <link rel="icon" type="image/svg+xml" href="brand/logo-mark.svg" id="icon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&amp;display=swap">
 <!-- Browsers keep these files for hours. Raise both ?v= numbers when either file changes, so players get the new ones. -->
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="header">
@@ -115,6 +119,6 @@
 </template>
 
 <script src="puzzles.js"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

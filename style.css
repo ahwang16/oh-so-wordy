@@ -1,4 +1,5 @@
-/* Each color scheme is one block of these variables, chosen by data-theme on <html>. */
+/* Each color scheme is one block of these variables, chosen by data-theme on <html>.
+   game.js rotates through them in the order of its SCHEMES list. */
 [data-theme="mint-chip"] {
     --page: #F3FDF9;
     --panel: #D9F6EB;
@@ -10,6 +11,7 @@
     --hint: #79A093;
     --tile: #A9EBD2;
     --tile-edge: #66CFA8;
+    --tile-text: #4A3128;
     --tile-down: #F3FDF9;
     --tile-down-line: #A5E3CD;
     --tile-down-text: #2F7D62;
@@ -23,6 +25,313 @@
   --logo-light: #66CFA8;
     --logo-dark: #7B4B3A;
     --logo-face: #FFFCF7;
+}
+
+[data-theme="strawberry"] {
+    --page: #FFF5F6;
+    --panel: #FFE0E5;
+    --text: #6B1A26;
+    --text-soft: #95434F;
+    --track: #FFD9DF;
+    --bar: #E5354B;
+    --placeholder: #F6BCC6;
+    --hint: #B0707B;
+    --tile: #FFB3C0;
+    --tile-edge: #F0859A;
+    --tile-text: #6B1A26;
+    --tile-down: #FFF5F6;
+    --tile-down-line: #F9A9B8;
+    --tile-down-text: #C32439;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #F5B5C1;
+    --submit: #DB2B42;
+    --submit-edge: #A3182C;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #F0859A;
+    --logo-dark: #DB2B42;
+    --logo-face: #FFF5F6;
+}
+
+[data-theme="cookies-and-cream"] {
+    --page: #FFFFFF;
+    --panel: #EDEBE8;
+    --text: #1F1D1D;
+    --text-soft: #625E5E;
+    --track: #E4E1DE;
+    --bar: #1F1D1D;
+    --placeholder: #CCC8C4;
+    --hint: #85807E;
+    --tile: #2E2B2B;
+    --tile-edge: #0B0A0A;
+    --tile-text: #FFFFFF;
+    --tile-down: #FFFFFF;
+    --tile-down-line: #BDB8B4;
+    --tile-down-text: #1F1D1D;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #C4BFBB;
+    --submit: #2E2B2B;
+    --submit-edge: #0B0A0A;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #A8A3A0;
+    --logo-dark: #1F1D1D;
+    --logo-face: #FFFFFF;
+}
+
+[data-theme="pistachio"] {
+    --page: #FAFBF1;
+    --panel: #E9EFD3;
+    --text: #46401F;
+    --text-soft: #6E6640;
+    --track: #E2EAC8;
+    --bar: #9ABB5C;
+    --placeholder: #CBD8A6;
+    --hint: #87895F;
+    --tile: #C1D98D;
+    --tile-edge: #94B558;
+    --tile-text: #3D4218;
+    --tile-down: #FAFBF1;
+    --tile-down-line: #B9D085;
+    --tile-down-text: #577524;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #C6D5A0;
+    --submit: #A97D4B;
+    --submit-edge: #7D5930;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #94B558;
+    --logo-dark: #8E683B;
+    --logo-face: #FAFBF1;
+}
+
+[data-theme="creamsicle"] {
+    --page: #FFFAEE;
+    --panel: #FFEDCB;
+    --text: #6E3205;
+    --text-soft: #96592B;
+    --track: #FFE8C2;
+    --bar: #FF8A1F;
+    --placeholder: #F8D2A0;
+    --hint: #B07F50;
+    --tile: #FFA74F;
+    --tile-edge: #EC7A12;
+    --tile-text: #5A2703;
+    --tile-down: #FFFAEE;
+    --tile-down-line: #FFC384;
+    --tile-down-text: #B85200;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #F6CE98;
+    --submit: #E56D00;
+    --submit-edge: #B04E00;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #FFA74F;
+    --logo-dark: #E56D00;
+    --logo-face: #FFFAEE;
+}
+
+[data-theme="rainbow-sherbert"] {
+    --page: #FFFFFF;
+    --panel: #F8F5FA;
+    --text: #43364F;
+    --text-soft: #73657F;
+    --track: #F0EBF3;
+    --bar: linear-gradient(90deg, #FF7F9F, #FFA76B, #FFD75E, #8FDC8C, #6CCBEB, #B79AF0);
+    --placeholder: #DDD4E3;
+    --hint: #8D8098;
+    --tile: #CBB2F7;
+    --tile-edge: #9D7FDB;
+    --tile-text: #43364F;
+    --tile-down: #FFFFFF;
+    --tile-down-line: #DDD0E6;
+    --tile-down-text: #7A4FA8;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #DDD4E3;
+    --submit: linear-gradient(135deg, #F0508A, #A05BE0);
+    --submit-edge: #7A3DB0;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #FF7F9F;
+    --logo-dark: #8A56CC;
+    --logo-face: #FFFFFF;
+}
+
+/* The rainbow runs across the rack, one color per place. */
+[data-theme="rainbow-sherbert"] .tile:nth-child(1) { --tile: #FF9DB5; --tile-edge: #EC6C8B; --tile-down-line: #FF9DB5; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(2) { --tile: #FFB58A; --tile-edge: #EE8755; --tile-down-line: #FFB58A; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(3) { --tile: #FFD976; --tile-edge: #E8B53A; --tile-down-line: #FFD976; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(4) { --tile: #C5E88A; --tile-edge: #94C452; --tile-down-line: #C5E88A; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(5) { --tile: #96E3BE; --tile-edge: #59BF90; --tile-down-line: #96E3BE; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(6) { --tile: #92D6F5; --tile-edge: #57AFDB; --tile-down-line: #92D6F5; }
+[data-theme="rainbow-sherbert"] .tile:nth-child(7) { --tile: #CBB2F7; --tile-edge: #9D7FDB; --tile-down-line: #CBB2F7; }
+
+[data-theme="blueberry"] {
+    --page: #F4F7FF;
+    --panel: #DDE6FC;
+    --text: #1C2A5E;
+    --text-soft: #4C5A8D;
+    --track: #D5E0FB;
+    --bar: #5B82E6;
+    --placeholder: #B7C8F2;
+    --hint: #7584B5;
+    --tile: #9DB9F7;
+    --tile-edge: #6689DD;
+    --tile-text: #1C2A5E;
+    --tile-down: #F4F7FF;
+    --tile-down-line: #9FB8F0;
+    --tile-down-text: #3355B5;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #B0C3F0;
+    --submit: #263A80;
+    --submit-edge: #15235A;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #6689DD;
+    --logo-dark: #263A80;
+    --logo-face: #F4F7FF;
+}
+
+[data-theme="cotton-candy"] {
+    --page: #FFF6FC;
+    --panel: #DDF3FF;
+    --text: #3B4A78;
+    --text-soft: #64719A;
+    --track: #FFDDF0;
+    --bar: #FF8DC7;
+    --placeholder: #F9C3E0;
+    --hint: #7A8CB0;
+    --tile: #FFB5DC;
+    --tile-edge: #F285BE;
+    --tile-text: #5A2850;
+    --tile-down: #FFF6FC;
+    --tile-down-line: #F9A8D3;
+    --tile-down-text: #B8337D;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #A9DAF5;
+    --submit: #5CBDF0;
+    --submit-edge: #2F93CB;
+    --submit-icon: #10304F;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #F285BE;
+    --logo-dark: #2B8FCB;
+    --logo-face: #FFF6FC;
+}
+
+[data-theme="vanilla-bean"] {
+    --page: #FFFEFA;
+    --panel: #F8F0DC;
+    --text: #4B3323;
+    --text-soft: #7A614E;
+    --track: #F1E7CF;
+    --bar: #8A6244;
+    --placeholder: #DECFB4;
+    --hint: #968168;
+    --tile: #FFFFFF;
+    --tile-edge: #DCCBA8;
+    --tile-text: #4B3323;
+    --tile-down: #FBF5E6;
+    --tile-down-line: #D9C7A2;
+    --tile-down-text: #80552F;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #DCCBA8;
+    --submit: #6B4630;
+    --submit-edge: #472B1A;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #CDB88F;
+    --logo-dark: #6B4630;
+    --logo-face: #FFFEFA;
+}
+
+[data-theme="cookie-dough"] {
+    --page: #FFFDFA;
+    --panel: #F7EADA;
+    --text: #573A20;
+    --text-soft: #846549;
+    --track: #F2E2CE;
+    --bar: #D2A06C;
+    --placeholder: #E6CDB0;
+    --hint: #A08263;
+    --tile: #E6C299;
+    --tile-edge: #C89A68;
+    --tile-text: #573A20;
+    --tile-down: #FFFDFA;
+    --tile-down-line: #DFBB92;
+    --tile-down-text: #94622F;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #E3C8A8;
+    --submit: #B87F48;
+    --submit-edge: #8E5C2C;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #D2A06C;
+    --logo-dark: #A86F39;
+    --logo-face: #FFFDFA;
+}
+
+[data-theme="cherry-garcia"] {
+    --page: #FFF4F5;
+    --panel: #F6D3DA;
+    --text: #4F0F22;
+    --text-soft: #83465A;
+    --track: #F3CBD4;
+    --bar: #8E1F3F;
+    --placeholder: #E5AAB9;
+    --hint: #A26B7C;
+    --tile: #EE93AB;
+    --tile-edge: #CB6280;
+    --tile-text: #4A0C1E;
+    --tile-down: #FFF4F5;
+    --tile-down-line: #E594AA;
+    --tile-down-text: #96244A;
+    --shuffle: #FFFFFF;
+    --shuffle-edge: #E5A6B6;
+    --submit: #7A1735;
+    --submit-edge: #4F0A20;
+    --submit-icon: #FFFFFF;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #DE7A95;
+    --logo-dark: #7A1735;
+    --logo-face: #FFF4F5;
+}
+
+[data-theme="chocolate"] {
+    color-scheme: dark;
+    --page: #2F1B12;
+    --panel: #4A2D1F;
+    --text: #F9EBDD;
+    --text-soft: #D0B39C;
+    --track: #54382A;
+    --bar: #B57B50;
+    --placeholder: #6E4D3B;
+    --hint: #B4937B;
+    --tile: #9A6340;
+    --tile-edge: #6B4027;
+    --tile-text: #FFF6EC;
+    --tile-down: #3B2418;
+    --tile-down-line: #7B543C;
+    --tile-down-text: #EBBE98;
+    --shuffle: #5F3D2B;
+    --shuffle-edge: #3C2317;
+    --submit: #1F100A;
+    --submit-edge: #0F0704;
+    --submit-icon: #F9EBDD;
+    --star: #FFC933;
+    --star-edge: #EDA50C;
+    --logo-light: #B57B50;
+    --logo-dark: #F0D3B8;
+    --logo-face: #3B2418;
 }
 
 :root {
@@ -395,6 +704,7 @@ h1 {
 .tile {
     --key: var(--tile);
     --key-edge: var(--tile-edge);
+    color: var(--tile-text);
     font-size: calc(var(--face) * .56);
     line-height: 1;
     font-weight: 800;
@@ -470,6 +780,7 @@ h1 {
 }
 
 .timer[aria-pressed="true"] {
+    color: var(--tile-text);
     --key: var(--tile);
     --key-edge: var(--tile-edge);
 }
@@ -482,7 +793,7 @@ h1 {
 .header-key .fill {
     position: absolute;
     inset: 0;
-    background: var(--tile);
+    background: var(--placeholder);
     transform: scaleX(0);
     transform-origin: left;
 }

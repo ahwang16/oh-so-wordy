@@ -14,6 +14,8 @@ Drag the tiles to put them in any order. To keep a letter where it is, press the
 
 For a challenge, press the clock to play with a 2-minute timer. It stays on for every new puzzle until you turn it off. When time's up, you can keep playing that puzzle without the timer, or see the words you missed and move on.
 
+Every new puzzle comes in a different ice cream flavor, from mint chip to rainbow sherbert.
+
 Your current puzzle is saved in your browser, so you can close the tab and come back to it.
 
 ### Controls
@@ -41,13 +43,17 @@ Open `index.html` in a browser. The game is plain HTML, CSS, and JavaScript, wit
 | Path | What it is |
 | --- | --- |
 | `index.html` | The page |
-| `style.css` | Layout and color scheme |
+| `style.css` | Layout and color schemes |
 | `game.js` | Game logic |
 | `puzzles.js` | Puzzles and answer words (generated, so don't edit it by hand) |
 | `scripts/build_puzzles.py` | Generates `puzzles.js` |
 | `data/scowl/` | Source word lists |
 | `brand/` | Logos |
 | `docs/design-brief.md` | Original design brief |
+
+## Changing the flavors
+
+Each flavor is a block of colors at the top of `style.css`. The game rotates through them in the order of the `SCHEMES` list in `game.js`. To add one, copy a block, give it a new name and colors, and add the name to the list.
 
 ## Changing the puzzles
 

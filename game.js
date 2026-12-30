@@ -7,6 +7,13 @@ const rack = $('rack');
 const hasMouse = matchMedia('(hover: hover) and (pointer: fine)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+// Ice cream flavors, one per puzzle in this order. Each has a block of colors in style.css.
+const SCHEMES = [
+  'mint-chip', 'strawberry', 'cookies-and-cream', 'blueberry', 'creamsicle', 'chocolate',
+  'cotton-candy', 'pistachio', 'cherry-garcia', 'vanilla-bean', 'rainbow-sherbert', 'cookie-dough',
+];
+
+let scheme = '';    // the current flavor, empty until the first puzzle
 let base = '';      // the 7-letter word the rack comes from
 let answers = [];   // every word to find
 let found = new Set();
@@ -83,8 +90,15 @@ function load(word, saved) {
   if (hasMouse.matches && isPlaying()) focusInput();
 }
 
+function setScheme(name) {
+  scheme = SCHEMES.includes(name) ? name : SCHEMES[0];
+  document.documentElement.dataset.theme = scheme;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+}
+
 function newPuzzle() {
   stopHold();
+  setScheme(SCHEMES[(SCHEMES.indexOf(scheme) + 1) % SCHEMES.length]);
   let word;
   do word = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
   while (word === base);
@@ -95,7 +109,7 @@ function save() {
   // Time left on the timer: 0 when it has run out, null when this puzzle has no timer.
   const left = timeUp ? 0 : paused || (clock ? timeLeft() : null);
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ base, found: [...found], order, locked: [...locked], timerOn, left, paused: paused > 0, revealed }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ scheme, base, found: [...found], order, locked: [...locked], timerOn, left, paused: paused > 0, revealed }));
   } catch { /* Private browsing: the game still works, it just won't be remembered. */ }
 }
 
@@ -103,6 +117,7 @@ function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
     timerOn = saved?.timerOn === true;
+    if (saved) setScheme(saved.scheme);
     if (PUZZLES.includes(saved?.base) && !saved.revealed) return load(saved.base, saved);
   } catch { /* Unreadable save: start fresh. */ }
   newPuzzle();
