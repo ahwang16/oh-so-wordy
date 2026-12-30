@@ -265,6 +265,7 @@ function submit() {
   drawSlot(word, true);
   render();
   save();
+  celebrate(word.length);
   if (isDone()) {
     say('You found every word!');
     order.forEach((tile, i) => {
@@ -275,6 +276,64 @@ function submit() {
   } else {
     say(`${word}. ${found.size} of ${answers.length} words found`);
   }
+}
+
+// ---------- Celebrating a word ----------
+
+// Longer words get more of everything. Reach and size are in tile widths.
+const CELEBRATIONS = {
+  3: { stars: 6, bursts: 1, reach: 0.8, size: 0.24, grow: 1.02, tilt: 0, time: 700 },
+  4: { stars: 10, bursts: 1, reach: 1.2, size: 0.28, grow: 1.04, tilt: 0, time: 800 },
+  5: { stars: 16, bursts: 1, reach: 1.7, size: 0.32, grow: 1.06, tilt: 1, time: 900 },
+  6: { stars: 14, bursts: 2, reach: 2.4, size: 0.37, grow: 1.09, tilt: 2, time: 1050 },
+  7: { stars: 18, bursts: 3, reach: 3.4, size: 0.43, grow: 1.13, tilt: 3, time: 1250 },
+};
+const BURST_GAP = 200; // ms between one burst and the next
+
+// The word box pops and shoots out stars, once per burst.
+function celebrate(length) {
+  if (reducedMotion.matches) return;
+  const party = CELEBRATIONS[length];
+  const box = isDone() ? $('next') : input; // the last word swaps the box for a button
+  const from = box.getBoundingClientRect(); // measured before the box starts to move
+  for (let burst = 0; burst < party.bursts; burst++) {
+    const delay = burst * BURST_GAP;
+    const tilt = party.tilt * (burst % 2 ? 1 : -1);
+    // "scale" and "rotate" stack with the shake's "transform".
+    box.animate([
+      { scale: 1, rotate: '0deg', easing: 'ease-out' },
+      { scale: party.grow, rotate: `${tilt}deg`, offset: 0.35, easing: 'ease-in-out' },
+      { scale: 1, rotate: '0deg' },
+    ], { duration: burst < party.bursts - 1 ? BURST_GAP : 400, delay });
+    for (let n = 0; n < party.stars; n++) shootStar(from, party, (n + Math.random()) / party.stars, delay);
+  }
+}
+
+// A star flies straight out from the edge of the box, fast at first, then fades.
+function shootStar(from, party, around, delay) {
+  const star = $('star').content.querySelector('svg').cloneNode(true);
+  const page = document.body.getBoundingClientRect();
+  const face = tiles[0].offsetWidth;
+  const size = party.size * face * (0.75 + Math.random() * 0.5);
+  const reach = party.reach * face * (0.65 + Math.random() * 0.5);
+  const x = Math.cos(around * 2 * Math.PI);
+  const y = Math.sin(around * 2 * Math.PI);
+  star.style.width = star.style.height = `${size}px`;
+  star.style.left = `${from.left - page.left + ((1 + x) * from.width - size) / 2}px`;
+  star.style.top = `${from.top - page.top + ((1 + y) * from.height - size) / 2}px`;
+
+  const turn = (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 120);
+  const frames = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    const out = 1 - (1 - t) ** 3;
+    frames.push({
+      transform: `translate(${x * reach * out}px, ${y * reach * out}px) rotate(${turn * out}deg) scale(${Math.min(1, 0.3 + t * 3.5)})`,
+      opacity: i ? Math.min(1, (1 - t) * 2.5) : 0, // hidden until it launches
+    });
+  }
+  document.body.append(star);
+  star.animate(frames, { duration: party.time * (0.85 + Math.random() * 0.3), delay, fill: 'both' }).onfinish = () => star.remove();
 }
 
 function shuffle() {

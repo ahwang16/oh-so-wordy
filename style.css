@@ -18,7 +18,9 @@
     --submit: #7B4B3A;
     --submit-edge: #57321F;
     --submit-icon: #FFFFFF;
-    --logo-light: #66CFA8;
+    --star: #FFC933;
+  --star-edge: #EDA50C;
+  --logo-light: #66CFA8;
     --logo-dark: #7B4B3A;
     --logo-face: #FFFCF7;
 }
@@ -413,6 +415,7 @@ h1 {
     animation: shake .3s ease-out;
 }
 
+.star { position: absolute; z-index: 2; pointer-events: none; overflow: visible; fill: var(--star); stroke: var(--star-edge); stroke-width: 2; stroke-linejoin: round; }
 .tile.cheer {
     animation: hop .5s ease-out backwards;
     animation-delay: calc(var(--i) * 60ms);
