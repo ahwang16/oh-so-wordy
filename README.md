@@ -2,7 +2,7 @@
   <img src="brand/logo.svg" alt="oh so wordy!" width="420">
 </p>
 
-A cozy word unscrambling game. You get seven letters, and your goal is to find every word they can make. There's no score, just a list of blanks to fill in, and an optional timer if you want a challenge.
+A fun and simple unscrambling game. You get seven letters, and your goal is to find every word they can make. There's no score, just a list of blanks to fill in, and an optional timer if you want a challenge.
 
 ## How to play
 
