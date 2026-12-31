@@ -14,7 +14,7 @@ try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&amp;display=swap">
 <!-- Browsers keep these files for hours. Raise both ?v= numbers when either file changes, so players get the new ones. -->
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="header">
@@ -78,8 +78,6 @@ try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('
     </dl>
   </div>
   <div class="controls">
-    <div class="locks" id="locks" role="group" aria-label="Lock letters in place"></div>
-    <div class="rack" id="rack" role="group" aria-label="Letters"></div>
     <form class="entry" id="entry">
       <input id="word" type="text" aria-label="Your word" placeholder="Make a word" maxlength="7"
         autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -96,6 +94,8 @@ try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('
     </div>
     <button type="button" class="key next" id="resume" hidden><span>Resume <small>shift + p</small></span></button>
     <button type="button" class="key next" id="next" hidden>Next puzzle</button>
+    <div class="locks" id="locks" role="group" aria-label="Lock letters in place"></div>
+    <div class="rack" id="rack" role="group" aria-label="Letters"></div>
   </div>
   <p class="sr-only" id="status" role="status"></p>
 </footer>
@@ -119,6 +119,6 @@ try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem('
 </template>
 
 <script src="puzzles.js"></script>
-<script src="game.js?v=9"></script>
+<script src="game.js?v=10"></script>
 </body>
 </html>

@@ -39,7 +39,7 @@ The main interface consists of three areas:
 
 1. **Header:** Game wordmark and overall completion progress.
 2. **Word inventory:** Parallel columns of discovered and undiscovered words, grouped by word length.
-3. **Bottom input area:** A straight letter rack above a text input and action buttons.
+3. **Bottom input area:** A text input and action buttons above a straight letter rack, so a thumb on the letters never covers the word.
 
 The input area should remain accessible at the bottom while the inventory can accommodate longer lists of words.
 
@@ -63,13 +63,13 @@ The input area is positioned at the bottom of the interface.
 The arrangement is:
 
 ```
-  [ P ] [ L ] [ A ] [ N ] [ E ] [ T ] [ S ]
-
   [      Word input      ] [ Shuffle ] [ ↑ ]
+
+  [ P ] [ L ] [ A ] [ N ] [ E ] [ T ] [ S ]
 ```
 
 - Letters are arranged in a single straight horizontal rack.
-- The second row contains, in this exact order:
+- The row above the letters contains, in this exact order:
   1. Text input box
   2. Shuffle button with a shuffle icon
   3. Submit button with an upward arrow icon

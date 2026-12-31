@@ -608,7 +608,7 @@ h1 {
 .locks {
     --lock: 24px;
     height: var(--lock);
-    margin: -6px 0 -8px;
+    margin: 0 0 -8px;
 }
 
 .locks.off {
@@ -1081,7 +1081,7 @@ h1 {
 
     .locks {
         --lock: calc(24 * var(--u));
-        margin: calc(-6 * var(--u)) 0 calc(-7 * var(--u));
+        margin: 0 0 calc(-7 * var(--u));
     }
 
     /* The word row is a little shorter than the letters, so the letters stay the main thing. */
