@@ -592,6 +592,8 @@ h1 {
     padding: 0 var(--side);
     display: grid;
     gap: 12px;
+    --lock: 24px;    /* also how far up a locked tile sits */
+    --lock-gap: 4px; /* between the locks and the letters */
 }
 
 .locks,
@@ -604,9 +606,16 @@ h1 {
     margin: 0;
 }
 
-/* A small lock above each letter. Open ones stay faint, or hidden until pointed at with a mouse. */
+/* Tiles slide up into a slot to lock. The empty space around them lets presses through to the locks. */
+.rack {
+    position: relative;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* A small lock above each letter, or below it once the letter has slid up. Open ones stay faint, or
+   hidden until pointed at with a mouse. */
 .locks {
-    --lock: 24px;
     height: var(--lock);
     margin: 0 0 -8px;
 }
@@ -616,6 +625,9 @@ h1 {
 }
 
 .lock {
+    --drop: 0px;
+    position: relative;
+    translate: 0 var(--drop);
     display: grid;
     place-items: center;
     border-radius: 8px;
@@ -623,7 +635,28 @@ h1 {
     color: var(--hint);
 }
 
+/* The slot. It fades in as a tile is pulled up, and stays while the tile is locked. */
+.lock::before {
+    content: "";
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    top: calc(var(--lock-gap) - 2px - var(--drop));
+    height: calc(var(--face) + var(--edge) + var(--lock) + 4px);
+    border-radius: calc(var(--radius) + 2px);
+    background: var(--tile-down);
+    box-shadow: inset 0 0 0 2px var(--tile-down-line), inset 0 5px 0 var(--tile-down-line);
+    opacity: var(--pull, 0);
+    pointer-events: none;
+}
+
+.lock[aria-pressed="true"]::before {
+    opacity: 1;
+    visibility: visible; /* even when .off hides the locks, since the tile is still up */
+}
+
 .lock svg {
+    position: relative;
     width: calc(var(--lock) * .58);
     fill: none;
     stroke: currentColor;
@@ -638,6 +671,7 @@ h1 {
 }
 
 .lock[aria-pressed="true"] {
+    --drop: calc(var(--face) + var(--edge) + var(--lock-gap));
     color: var(--tile-down-text);
 }
 
@@ -672,7 +706,7 @@ h1 {
     display: none;
 }
 
-.lock.nudge {
+.lock.nudge svg {
     animation: nudge .4s ease-out;
 }
 
@@ -702,6 +736,7 @@ h1 {
 }
 
 .tile {
+    pointer-events: auto;
     --key: var(--tile);
     --key-edge: var(--tile-edge);
     color: var(--tile-text);
@@ -713,6 +748,10 @@ h1 {
     touch-action: none; /* a drag moves the tile, not the page */
 }
 
+.tile.locked {
+    translate: 0 calc(-1 * var(--lock));
+}
+
 /* While one tile is dragged, the others slide out of its way. */
 .sorting .tile:not(.dragging) {
     transition: translate .16s ease-out;
@@ -722,11 +761,17 @@ h1 {
     z-index: 1;
     scale: 1.06;
     cursor: grabbing;
+    transition: scale .12s ease-out;
 }
 
 .tile.dragging[aria-pressed="false"] {
     transform: none;
     box-shadow: 0 var(--edge) 0 var(--key-edge);
+}
+
+/* Seated in its slot. */
+.tile.dragging.slotted {
+    scale: 1;
 }
 
 .tile[aria-pressed="true"] {
@@ -1077,10 +1122,11 @@ h1 {
 
     .controls {
         gap: calc(11 * var(--u));
+        --lock: calc(24 * var(--u));
+        --lock-gap: calc(4 * var(--u));
     }
 
     .locks {
-        --lock: calc(24 * var(--u));
         margin: 0 0 calc(-7 * var(--u));
     }
 

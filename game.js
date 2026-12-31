@@ -209,9 +209,11 @@ function buildRack() {
 function renderLocks() {
   $('locks').classList.toggle('off', !isPlaying());
   [...$('locks').children].forEach((lock, place) => {
-    const isLocked = locked.has(place);
+    // While a tile is dragged, its own lock depends on whether it's in a slot.
+    const isLocked = place === drag?.lockAt || (locked.has(place) && !(drag?.next && place === drag.from));
     lock.setAttribute('aria-pressed', isLocked);
     lock.setAttribute('aria-label', `Lock ${base[order[place]].toUpperCase()} in place`);
+    tiles[order[place]].classList.toggle('locked', locked.has(place));
     lock.title = isLocked ? 'Unlock this letter' : 'Lock this letter in place';
   });
 }
@@ -516,21 +518,23 @@ function moveTiles(next) {
   const focused = document.activeElement;
   rack.classList.remove('sorting');
   for (const tile of tiles) {
-    tile.classList.remove('dragging');
+    tile.classList.remove('dragging', 'slotted');
     tile.style.translate = '';
   }
   order = next;
   rack.replaceChildren(...order.map((i) => tiles[i]));
   if (tiles.includes(focused)) focused.focus({ preventScroll: true });
+  for (const lock of $('locks').children) lock.style.removeProperty('--pull');
+  renderLocks();
   if (!reducedMotion.matches) {
     tiles.forEach((tile, i) => {
+      const rest = locked.has(order.indexOf(i)) ? -$('locks').offsetHeight : 0; // locked tiles sit up in their slots
       const dx = before[i].x - tile.offsetLeft;
-      const dy = before[i].y;
+      const dy = before[i].y - rest;
       // "translate" stacks with the pressed state's "transform".
-      if (dx || dy) tile.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+      if (dx || dy) tile.animate([{ translate: `${dx}px ${before[i].y}px` }, { translate: `0px ${rest}px` }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
     });
   }
-  renderLocks();
   save();
 }
 
@@ -545,18 +549,25 @@ function shuffle() {
 
 function toggleLock(place) {
   if (!isPlaying()) return;
-  if (!locked.delete(place)) locked.add(place);
-  renderLocks();
-  save();
+  drag = null;
+  if (!locked.delete(place)) {
+    locked.add(place);
+    clickIn(place);
+  }
+  moveTiles(order); // slides the tile into its slot or back out
 }
 
-const DRAG_START = 6; // px the pointer moves before a press becomes a drag
-let drag = null;      // { tile, id, x, y, places, next }, where next is null until the tile moves
-let dragged = false;  // the last press was a drag, so its click shouldn't pick the tile
+const DRAG_START = 6;   // px the pointer moves before a press becomes a drag
+const LOCK_PULL = .5;   // how far up to pull a tile before it snaps into its slot, in tile heights
+const LOCK_GIVE = .35;  // how much of that pull is left when a tile pulled down pops back out
+let drag = null;        // { tile, id, x, y, from, places, next, lockAt, stuck }, where next is null until the
+                        // tile moves, lockAt is the place whose slot the tile is in, or null, and stuck
+                        // means it was locked and hasn't been pulled down yet
+let dragged = false;    // the last press was a drag, so its click shouldn't pick the tile
 
-// The rack with one tile moved to the open place nearest x. Locked tiles stay where they are.
+// The rack with one tile moved to the open place nearest x. Other locked tiles stay where they are.
 function orderWith(tile, x, places) {
-  const open = order.map((_, place) => place).filter((place) => !locked.has(place));
+  const open = order.map((_, place) => place).filter((place) => !locked.has(place) || order[place] === tile);
   const nearest = open.reduce((a, b) => (Math.abs(places[b] - x) < Math.abs(places[a] - x) ? b : a));
   const moving = open.map((place) => order[place]).filter((i) => i !== tile);
   moving.splice(open.indexOf(nearest), 0, tile);
@@ -571,41 +582,85 @@ rack.addEventListener('pointerdown', (e) => {
   drag = null;
   const tile = tiles.indexOf(e.target.closest('.tile'));
   if (tile < 0 || e.button !== 0 || !isPlaying()) return;
-  drag = { tile, id: e.pointerId, x: e.clientX, y: e.clientY, places: order.map((i) => tiles[i].offsetLeft), next: null };
+  drag = { tile, id: e.pointerId, x: e.clientX, y: e.clientY, from: order.indexOf(tile), places: order.map((i) => tiles[i].offsetLeft), next: null, lockAt: null, stuck: false };
 });
 
 window.addEventListener('pointermove', (e) => {
   if (e.pointerId !== drag?.id) return;
   if (!e.buttons) return endDrag(e); // let go outside the window
-  const el = tiles[drag.tile];
-  const from = order.indexOf(drag.tile);
-  const dx = e.clientX - drag.x;
-  const dy = e.clientY - drag.y;
+  const { tile, from, places } = drag;
+  const el = tiles[tile];
+  const pull = LOCK_PULL * el.offsetHeight;
   if (!drag.next) {
-    if (Math.hypot(dx, dy) < DRAG_START) return;
-    if (locked.has(from)) {
-      replay($('locks').children[from], 'nudge');
-      drag = null;
-      return;
-    }
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_START) return;
     dragged = true;
+    drag.next = order;
+    if (locked.has(from)) {
+      drag.lockAt = from;
+      drag.stuck = true;
+      drag.y += pull; // as if it had just been pulled up into its slot
+    }
     el.setPointerCapture(e.pointerId);
     el.getAnimations().forEach((a) => a.cancel()); // it may still be sliding from a shuffle
     el.classList.add('dragging');
+    el.classList.toggle('slotted', drag.lockAt !== null);
     rack.classList.add('sorting');
   }
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  const wasIn = drag.lockAt !== null;
+  const isIn = dy <= -pull * (wasIn ? LOCK_GIVE : 1);
+
+  // A locked tile keeps its place until it's pulled down. Any other can hop from slot to slot.
+  if (!isIn) drag.stuck = false;
+  if (!drag.stuck) drag.next = orderWith(tile, places[from] + dx, places);
+  const place = drag.next.indexOf(tile);
+  const changed = isIn !== wasIn || (isIn && place !== drag.lockAt);
+  drag.lockAt = isIn ? place : null;
+
+  // It gets heavier on the way up, snaps into the slot, then only gives a little.
+  const rise = $('locks').offsetHeight;
+  const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+  const x = isIn ? places[place] - places[from] + clamp(dx - places[place] + places[from], -30, 30) * .08 : dx;
+  const y = isIn ? -rise + clamp((dy + pull) * .3, -3, rise) : dy < 0 ? (dy / pull) * rise * .6 : dy;
+  const before = changed && getComputedStyle(el).translate;
+
   // The tiles only look moved until the drop, since moving the button itself would end the drag.
-  drag.next = orderWith(drag.tile, drag.places[from] + dx, drag.places);
-  drag.next.forEach((i, place) => {
-    tiles[i].style.translate = i === drag.tile ? `${dx}px ${dy}px` : `${drag.places[place] - drag.places[order.indexOf(i)]}px 0`;
+  drag.next.forEach((i, to) => {
+    tiles[i].style.translate = i === tile ? `${x}px ${y}px` : `${places[to] - places[order.indexOf(i)]}px ${locked.has(to) ? -rise : 0}px`;
   });
+  [...$('locks').children].forEach((lock, to) => {
+    lock.style.setProperty('--pull', to === place ? clamp(-dy / pull, 0, 1) : 0);
+  });
+  if (!changed) return;
+  el.classList.toggle('slotted', isIn);
+  renderLocks();
+  snap(el, before, x, y);
+  if (isIn) clickIn(place);
 });
+
+// Ease over a sudden jump while the tile keeps following the pointer.
+function snap(el, before, x, y) {
+  if (reducedMotion.matches) return;
+  const [fromX, fromY] = before.split(' ').map((n) => parseFloat(n) || 0);
+  el.animate([{ translate: `${fromX - x}px ${(fromY || 0) - y}px` }, { translate: '0px 0px' }],
+    { duration: 170, easing: 'cubic-bezier(.3, 1.9, .5, 1)', composite: 'add' });
+}
+
+function clickIn(place) {
+  replay($('locks').children[place], 'nudge');
+  navigator.vibrate?.(12); // Android only
+}
 
 function endDrag(e) {
   if (e.pointerId !== drag?.id) return;
-  const { next } = drag;
+  const { next, from, lockAt } = drag;
   drag = null;
-  if (next) moveTiles(e.type === 'pointercancel' ? order : next);
+  if (!next) return;
+  if (e.type === 'pointercancel' || !isPlaying()) return moveTiles(order); // time can run out mid-drag
+  locked.delete(from);
+  if (lockAt !== null) locked.add(lockAt);
+  moveTiles(next);
 }
 
 window.addEventListener('pointerup', endDrag);

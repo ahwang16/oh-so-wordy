@@ -10,7 +10,7 @@ A fun and simple unscrambling game. You get seven letters, and your goal is to f
 - The blanks show how many words are left and how long they are.
 - Find every word to finish the puzzle. At least one uses all seven letters.
 
-Drag the tiles to put them in any order. To keep a letter where it is, press the lock above it. Locked letters stay put when you shuffle or drag other tiles, until you unlock them or start a new puzzle.
+Drag the tiles to put them in any order. To keep a letter where it is, slide it up into its slot, or press the lock above it. Locked letters stay put when you shuffle or drag other tiles, until you slide them back down, press the lock again, or start a new puzzle.
 
 For a challenge, press the clock to play with a 2-minute timer. It stays on for every new puzzle until you turn it off. When time's up, you can keep playing that puzzle without the timer, or see the words you missed and move on.
 
